@@ -1,0 +1,57 @@
+# ─── Secrets & credentials ───────────────────────────────────────────────
+# Never commit real credentials. Use the committed .env.example as a template
+# and keep your real values only in an untracked .env.
+.env
+.env.*
+!.env.example
+*.pem
+*.ppk
+*.key
+*.p12
+*.keystore
+id_rsa*
+*credentials*.json
+serviceAccount*.json
+
+# ─── Dependencies ────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ─── Build output ────────────────────────────────────────────────────────
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# ─── Local data & runtime ────────────────────────────────────────────────
+# Local MongoDB data directory created when running the stack locally.
+.localdb/
+mongo-data/
+*.log
+logs/
+pids/
+*.pid
+*.seed
+
+# ─── OS / editor cruft ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ─── Test / coverage ─────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# Runtime user uploads
+uploads/
+NbProdBackend/uploads/
+
+# Runtime-uploaded branding logos
+NbProdBackend/src/assets/logos/*
+!NbProdBackend/src/assets/logos/.gitkeep

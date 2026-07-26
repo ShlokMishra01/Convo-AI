@@ -1,0 +1,50 @@
+.categories-container {
+  padding: 1rem;
+}
+
+.categories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.categories-search {
+  margin-bottom: 1rem;
+}
+
+.categories-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.categories-table th,
+.categories-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.categories-table th {
+  background-color: hsl(var(--muted));
+  font-weight: 600;
+}
+
+.categories-table tr:hover {
+  background-color: hsl(var(--accent));
+}
+
+.categories-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.categories-checkbox {
+  cursor: pointer;
+}
+
+.categories-sort-icon {
+  display: inline-block;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+} 

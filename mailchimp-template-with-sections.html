@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mailchimp Template</title>
+    <!--[if mso]>
+    <style type="text/css">
+        body, table, td {font-family: Arial, sans-serif !important;}
+    </style>
+    <![endif]-->
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f4f4;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td align="center" style="padding: 20px 0;">
+                <table role="presentation" style="width: 600px; border-collapse: collapse; background-color: #ffffff; margin: 0 auto;">
+                    
+                    <!-- HEADER SECTION - Editable via API -->
+                    <tr>
+                        <td style="background-color: #2c3e50; padding: 30px 20px; text-align: center;">
+                            <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-family: Arial, sans-serif;">
+                                *|MC:SUBJECT|*
+                            </h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- GREETING SECTION - Editable via API -->
+                    <tr>
+                        <td style="padding: 30px 20px;">
+                            <h2 style="color: #333333; font-size: 22px; margin: 0 0 15px 0; font-family: Arial, sans-serif;">
+                                Hello *|FNAME|* *|LNAME|*!
+                            </h2>
+                        </td>
+                    </tr>
+                    
+                    <!-- MAIN CONTENT SECTION - Editable via API -->
+                    <tr>
+                        <td style="padding: 0 20px 20px 20px;">
+                            <p style="color: #666666; font-size: 16px; line-height: 1.6; margin: 0 0 15px 0; font-family: Arial, sans-serif;">
+                                Email: *|EMAIL|*
+                            </p>
+                        </td>
+                    </tr>
+                    
+                    <!-- CUSTOM CONTENT SECTION - This can be replaced via API sections -->
+                    <tr>
+                        <td style="padding: 0 20px 30px 20px;">
+                            <div style="color: #333333; font-size: 16px; line-height: 1.6; font-family: Arial, sans-serif;">
+                                <!-- This section can be edited via API using section name "main_content" -->
+                                <p>Thank you for being part of our community!</p>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

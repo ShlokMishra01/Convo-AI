@@ -1,0 +1,940 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────
+   DESIGN TOKENS
+   ───────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* ── Core Palette — Bolcho premium monochrome ─────── */
+    /* Cool-neutral greys, near-black accent, crisp hairlines.
+       Mirrors voxa/apps/web globals.css. Hue is reserved for
+       functional state and chart identity only. */
+    --background: 0 0% 98%;
+    --foreground: 0 0% 9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+
+    /* Primary — near-black */
+    --primary: 0 0% 10%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary — elevated neutral surface */
+    --secondary: 0 0% 96.5%;
+    --secondary-foreground: 0 0% 9%;
+
+    /* Muted — neutral grey */
+    --muted: 0 0% 95.5%;
+    --muted-foreground: 0 0% 42%;
+
+    /* Accent — subtle neutral hover wash */
+    --accent: 0 0% 95.5%;
+    --accent-foreground: 0 0% 9%;
+
+    --destructive: 0 58% 46%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 90%;
+    --hairline: 0 0% 92.5%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 15%;
+
+    /* ── Functional state — muted, never decorative ───── */
+    --success: 152 30% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 48% 42%;
+    --warning-foreground: 0 0% 100%;
+    --info: 0 0% 30%;
+    --info-foreground: 0 0% 100%;
+
+    /* Retained for legacy call-sites; now neutral. */
+    --custom-blue: 0 0% 10%;
+    --custom-blue-foreground: 0 0% 100%;
+
+    /* ── Chart Palette ────────────────────────────────── */
+    /* Categorical identity. Fixed order, never cycled.
+       Validated (scripts/validate_palette.js --mode light):
+       lightness band, chroma floor, CVD separation, normal-vision
+       floor, and contrast vs surface all PASS. Do not hand-edit
+       without re-running the validator. */
+    --chart-1: 166 100% 24%;  /* #00785C teal   */
+    --chart-2: 34 81% 43%;    /* #C67A15 amber  */
+    --chart-3: 218 58% 44%;   /* #2F5FB0 blue   */
+    --chart-4: 343 50% 46%;   /* #B03A5B wine   */
+    --chart-5: 263 53% 54%;   /* #7A4BC7 violet */
+
+    /* ── Marketing accent ─────────────────────────────── */
+    /* The product UI is deliberately monochrome. The public site carries one
+       accent so it does not read as austere — the validated chart-1 teal, so
+       the site and the app are visibly the same system. Not used in-app. */
+    --accent-brand: 166 100% 24%;
+
+    /* ── Radius ───────────────────────────────────────── */
+    --radius: 0.8rem;
+
+    /* ── Sidebar — light, hairline-separated ──────────── */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 25%;
+    --sidebar-primary: 0 0% 10%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 95.5%;
+    --sidebar-accent-foreground: 0 0% 9%;
+    --sidebar-border: 0 0% 92.5%;
+    --sidebar-ring: 0 0% 15%;
+
+    /* ── Typography ─────────────────────────────────── */
+    --font-sans: var(--font-inter);
+
+    /* ── Shadows (layered for depth) ──────────────────── */
+    /* Layered soft shadows — matches voxa's --shadow-sm/md/lg. */
+    --shadow-xs: 0 1px 1px hsl(0 0% 0% / 0.03);
+    --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.05), 0 1px 1px hsl(0 0% 0% / 0.03);
+    --shadow-md: 0 1px 2px hsl(0 0% 0% / 0.05), 0 4px 12px -2px hsl(0 0% 0% / 0.09);
+    --shadow-lg: 0 1px 3px hsl(0 0% 0% / 0.06), 0 12px 28px -8px hsl(0 0% 0% / 0.16);
+    --shadow-xl: 0 2px 4px hsl(0 0% 0% / 0.07), 0 24px 48px -12px hsl(0 0% 0% / 0.20);
+    --shadow-glow: 0 0 20px -4px;
+
+    /* ── Transitions ──────────────────────────────────── */
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --transition-slow: 400ms;
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark {
+    /* Premium monochrome dark — true-black surfaces, white accent.
+       Dark steps are chosen, not flipped: each is re-derived and
+       re-validated against the dark surface. */
+    --background: 0 0% 5.5%;
+    --foreground: 0 0% 96%;
+
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 96%;
+
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 96%;
+
+    --primary: 0 0% 95%;
+    --primary-foreground: 0 0% 8%;
+
+    --secondary: 0 0% 13%;
+    --secondary-foreground: 0 0% 96%;
+
+    --muted: 0 0% 15.5%;
+    --muted-foreground: 0 0% 60%;
+
+    --accent: 0 0% 15.5%;
+    --accent-foreground: 0 0% 96%;
+
+    --destructive: 0 64% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 18%;
+    --hairline: 0 0% 16%;
+    --input: 0 0% 18%;
+    --ring: 0 0% 80%;
+
+    --success: 152 36% 50%;
+    --success-foreground: 0 0% 8%;
+    --warning: 35 60% 58%;
+    --warning-foreground: 0 0% 8%;
+    --info: 0 0% 75%;
+    --info-foreground: 0 0% 8%;
+
+    --custom-blue: 0 0% 95%;
+    --custom-blue-foreground: 0 0% 8%;
+
+    /* Validated --mode dark against the 0 0% 10% surface. */
+    --chart-1: 163 59% 41%;   /* #2BA684 teal   */
+    --chart-2: 38 72% 44%;    /* #C2871F amber  */
+    --chart-3: 220 60% 60%;   /* #5B84D6 blue   */
+    --chart-4: 344 56% 60%;   /* #D2607E wine   */
+    --chart-5: 258 59% 67%;   /* #9678DC violet */
+
+    --sidebar-background: 0 0% 8.5%;
+    --sidebar-foreground: 0 0% 70%;
+    --sidebar-primary: 0 0% 95%;
+    --sidebar-primary-foreground: 0 0% 8%;
+    --sidebar-accent: 0 0% 15.5%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 0 0% 80%;
+
+    --accent-brand: 163 59% 46%;
+
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 4px 14px -4px hsl(0 0% 0% / 0.5);
+    --shadow-lg: 0 16px 36px -10px hsl(0 0% 0% / 0.65);
+    --shadow-xl: 0 24px 52px -12px hsl(0 0% 0% / 0.75);
+  }
+
+  /* ── Typography Defaults ───────────────────────────── */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-inter);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { font-size: 2rem;    font-weight: 700; letter-spacing: -0.03em; }
+  h2 { font-size: 1.625rem; font-weight: 650; letter-spacing: -0.025em; }
+  h3 { font-size: 1.25rem;  font-weight: 600; letter-spacing: -0.015em; }
+  h4 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+  h5 { font-size: 0.9375rem; font-weight: 600; }
+  h6 { font-size: 0.8125rem; font-weight: 600; }
+
+  body {
+    font-family: var(--font-inter);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Matches voxa: cv02/03/11 for the single-storey g and straighter
+       terminals, ss01 for the alternate ampersand. */
+    font-feature-settings: 'cv02', 'cv03', 'cv11', 'ss01';
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* ── Branded text selection ─────────────────────────── */
+  ::selection {
+    background-color: hsl(var(--primary) / 0.15);
+    color: hsl(var(--primary));
+  }
+
+  /* ── Smooth scroll ──────────────────────────────────── */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* ── Better focus outlines ──────────────────────────── */
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary) / 0.5);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   KEYFRAME ANIMATIONS
+   ───────────────────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes shimmer-move {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progress-bar {
+  0%   { transform: translateX(-100%); }
+  60%  { transform: translateX(30%); }
+  100% { transform: translateX(110%); }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ── Animation utility classes ────────────────────────── */
+.animate-fadeInUp {
+  animation: fadeInUp 0.5s var(--ease-out-expo) forwards;
+}
+.animate-fadeIn {
+  animation: fadeIn 0.4s var(--ease-smooth) forwards;
+}
+.animate-scaleIn {
+  animation: scaleIn 0.3s var(--ease-spring) forwards;
+}
+.animate-slideInRight {
+  animation: slideInRight 0.35s var(--ease-out-expo) forwards;
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 6s ease infinite;
+}
+.animate-progress-bar {
+  animation: progress-bar 1.6s var(--ease-out-expo) infinite;
+}
+
+/* Stagger delays for entrance animations */
+.stagger-1 { animation-delay: 0.05s; opacity: 0; }
+.stagger-2 { animation-delay: 0.1s; opacity: 0; }
+.stagger-3 { animation-delay: 0.15s; opacity: 0; }
+.stagger-4 { animation-delay: 0.2s; opacity: 0; }
+.stagger-5 { animation-delay: 0.25s; opacity: 0; }
+.stagger-6 { animation-delay: 0.3s; opacity: 0; }
+.stagger-7 { animation-delay: 0.35s; opacity: 0; }
+.stagger-8 { animation-delay: 0.4s; opacity: 0; }
+
+/* ─────────────────────────────────────────────────────────
+   SHIMMER EFFECT
+   ───────────────────────────────────────────────────────── */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  animation: shimmer-move 1.5s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────
+   TOAST STYLES (Sonner)
+   ───────────────────────────────────────────────────────── */
+[data-sonner-toaster] {
+  position: fixed !important;
+  top: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+[data-sonner-toast] {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  width: 100% !important;
+  border-radius: 0.75rem !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* ── Base: all toasts share light card bg ── */
+[data-sonner-toast] {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Success Toast — light primary tint bg, primary border */
+[data-sonner-toast][data-type="success"] {
+  background: hsl(var(--primary) / 0.07) !important;
+  border: 1.5px solid hsl(var(--primary)) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 8px 24px -4px hsl(var(--primary) / 0.18) !important;
+}
+
+[data-sonner-toast][data-type="success"] [data-title] {
+  font-weight: 600;
+  font-size: 14px;
+  color: hsl(var(--primary)) !important;
+}
+
+[data-sonner-toast][data-type="success"] [data-description] {
+  color: hsl(var(--muted-foreground)) !important;
+  font-weight: 400;
+}
+
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: hsl(var(--primary)) !important;
+}
+
+/* Error Toast — light destructive tint bg, destructive border */
+[data-sonner-toast][data-type="error"] {
+  background: hsl(var(--destructive) / 0.06) !important;
+  border: 1.5px solid hsl(var(--destructive)) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 8px 24px -4px hsl(var(--destructive) / 0.15) !important;
+}
+
+[data-sonner-toast][data-type="error"] [data-title] {
+  font-weight: 600;
+  font-size: 14px;
+  color: hsl(var(--destructive)) !important;
+}
+
+[data-sonner-toast][data-type="error"] [data-description] {
+  color: hsl(var(--muted-foreground)) !important;
+  font-weight: 400;
+}
+
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: hsl(var(--destructive)) !important;
+}
+
+/* Info Toast — light blue tint bg, blue border */
+[data-sonner-toast][data-type="info"] {
+  background: hsl(230 70% 56% / 0.07) !important;
+  border: 1.5px solid hsl(230 70% 56%) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 8px 24px -4px hsl(230 70% 56% / 0.15) !important;
+}
+
+[data-sonner-toast][data-type="info"] [data-title] {
+  font-weight: 600;
+  font-size: 14px;
+  color: hsl(230 70% 56%) !important;
+}
+
+[data-sonner-toast][data-type="info"] [data-description] {
+  color: hsl(var(--muted-foreground)) !important;
+  font-weight: 400;
+}
+
+[data-sonner-toast][data-type="info"] [data-icon] {
+  color: hsl(230 70% 56%) !important;
+}
+
+/* Warning Toast — light amber tint bg, amber border */
+[data-sonner-toast][data-type="warning"] {
+  background: hsl(38 95% 55% / 0.07) !important;
+  border: 1.5px solid hsl(38 95% 48%) !important;
+  color: hsl(var(--foreground)) !important;
+  box-shadow: 0 8px 24px -4px hsl(38 95% 55% / 0.15) !important;
+}
+
+[data-sonner-toast][data-type="warning"] [data-title] {
+  font-weight: 600;
+  font-size: 14px;
+  color: hsl(38 95% 38%) !important;
+}
+
+[data-sonner-toast][data-type="warning"] [data-description] {
+  color: hsl(var(--muted-foreground)) !important;
+  font-weight: 400;
+}
+
+[data-sonner-toast][data-type="warning"] [data-icon] {
+  color: hsl(38 95% 42%) !important;
+}
+
+/* Default/loading toast */
+[data-sonner-toast]:not([data-type]) {
+  border: 1.5px solid hsl(var(--border)) !important;
+  box-shadow: 0 8px 24px -4px hsl(0 0% 0% / 0.08) !important;
+}
+
+[data-sonner-toast]:not([data-type]) [data-title] {
+  font-weight: 600;
+  font-size: 14px;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Toast Icon */
+[data-sonner-toast] [data-icon] {
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+/* Toast Close Button */
+[data-sonner-toast] [data-close-button] {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+[data-sonner-toast] [data-close-button]:hover {
+  opacity: 1;
+}
+
+/* Toast Animation */
+[data-sonner-toast][data-state="open"] {
+  animation: toast-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[data-sonner-toast][data-state="closed"] {
+  animation: toast-slide-out 0.2s ease-in forwards;
+}
+
+@keyframes toast-slide-in {
+  from {
+    transform: translateY(-30px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-slide-out {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-30px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   SELECT STYLES
+   ───────────────────────────────────────────────────────── */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1.25em 1.25em;
+  padding-right: 2.5rem;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+}
+
+select option {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+}
+
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* ─────────────────────────────────────────────────────────
+   MARKETING MOTION
+   Used only on the public site. Every one of these is disabled
+   under prefers-reduced-motion at the bottom of this block.
+   ───────────────────────────────────────────────────────── */
+@keyframes dialPulse {
+  0%   { transform: scale(0.85); opacity: 0.55; }
+  70%  { transform: scale(1.9);  opacity: 0; }
+  100% { transform: scale(1.9);  opacity: 0; }
+}
+@keyframes trackFill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes barTalk {
+  0%, 100% { transform: scaleY(0.35); }
+  50%      { transform: scaleY(1); }
+}
+
+/* Ring that radiates from the attempt currently being dialled. */
+.dial-pulse { animation: dialPulse 1.6s ease-out infinite; transform-origin: center; }
+/* Connector filling left-to-right as the ladder advances. */
+.track-fill { transform-origin: left center; animation: trackFill 0.5s ease-out both; }
+/* Section entrance, driven by an IntersectionObserver adding .in-view. */
+.reveal { opacity: 0; }
+.reveal.in-view { animation: revealUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Equaliser bars for the "on a call" moment. */
+.talk-bar { animation: barTalk 0.7s ease-in-out infinite alternate; transform-origin: bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-pulse, .track-fill, .talk-bar { animation: none; }
+  .reveal, .reveal.in-view { opacity: 1; animation: none; transform: none; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   LOGIN AMBIENT MOTION
+   Drives the "live call feed" on the sign-in left panel. Kept
+   deliberately slow and low-contrast — it sits behind a form and
+   must never pull focus from it. Every animation here is disabled
+   under prefers-reduced-motion at the bottom of this block, which
+   leaves the feed as a legible static snapshot.
+   ───────────────────────────────────────────────────────── */
+@keyframes loginBarTalk {
+  0%, 100% { transform: scaleY(0.42); }
+  50%      { transform: scaleY(1); }
+}
+@keyframes loginRingPulse {
+  0%   { transform: scale(0.7); opacity: 0.5; }
+  70%  { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes loginRowSettle {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes loginConnectSweep {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Equaliser bar for the call that is currently connected. */
+.login-bar { animation: loginBarTalk 0.9s ease-in-out infinite alternate; transform-origin: bottom; }
+/* Ring radiating from the handset while an attempt is dialling. */
+.login-ring { animation: loginRingPulse 1.8s ease-out infinite; transform-origin: center; }
+/* An outcome settling into the completed list. */
+.login-row { animation: loginRowSettle 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Progress hairline that fills while the attempt connects. */
+.login-sweep { transform-origin: left center; animation: loginConnectSweep 1.4s linear both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-bar,
+  .login-ring,
+  .login-sweep { animation: none; }
+  .login-ring { opacity: 0.28; }
+  .login-sweep { transform: scaleX(1); }
+  .login-row { animation: none; opacity: 1; transform: none; }
+}
+
+/* ─────────────────────────────────────────────────────────
+   BOLCHO SURFACE UTILITIES
+   Ported from voxa/apps/web globals.css so cards, panels and
+   empty states share one vocabulary across both products.
+   ───────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Hairline — a 1px rule lighter than --border, for dividing
+     content inside a card without implying a new surface. */
+  .hairline {
+    border-color: hsl(var(--hairline));
+  }
+
+  .ring-card {
+    box-shadow: var(--shadow-sm);
+  }
+  .shadow-card-md {
+    box-shadow: var(--shadow-md);
+  }
+  .shadow-card-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Lift on hover — 1px is deliberate; more reads as a toy. */
+  .card-hover {
+    transition:
+      box-shadow 0.18s ease,
+      transform 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-md);
+    border-color: hsl(var(--border));
+    transform: translateY(-1px);
+  }
+
+  /* Frosted overlay for sticky headers and modal scrims. */
+  .glass {
+    background: hsl(var(--card) / 0.8);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+
+  /* Subtle dotted backdrop for hero and empty areas. */
+  .dotgrid {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hover {
+    transition: none;
+  }
+  .card-hover:hover {
+    transform: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   SCROLLBAR STYLES
+   ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: hsl(var(--muted));
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary) / 0.15) hsl(var(--muted));
+}
+
+/* Dark mode scrollbar overrides */
+.dark ::-webkit-scrollbar {
+  background: hsl(var(--muted));
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.2);
+  border-color: hsl(var(--muted));
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.4);
+}
+.dark * {
+  scrollbar-color: hsl(var(--primary) / 0.2) hsl(var(--background));
+}
+
+/* Sidebar scrollbar — blends with dark sidebar background */
+[data-sidebar="sidebar"] ::-webkit-scrollbar {
+  width: 4px;
+  background: transparent;
+}
+[data-sidebar="sidebar"] ::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  border: none;
+}
+[data-sidebar="sidebar"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.22);
+}
+[data-sidebar="sidebar"] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.12) transparent;
+}
+
+/* ─────────────────────────────────────────────────────────
+   UTILITY CLASSES
+   ───────────────────────────────────────────────────────── */
+@layer utilities {
+  /* Glass effect */
+  .glass {
+    background: hsl(var(--card) / 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border) / 0.5);
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--chart-3)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Soft glow behind elements */
+  .glow-primary {
+    box-shadow: 0 0 20px -4px hsl(var(--primary) / 0.3);
+  }
+
+  /* Hover lift effect */
+  .hover-lift {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Subtle dotted background pattern */
+  .bg-dots {
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   TIME PICKER (react-datepicker)
+
+   Two problems, one cause.
+
+   The library ships its popup at `z-index: 1`, so anything rendered after it on
+   the page painted over the open list — on Settings the calling-window picker
+   was sliced in half by the Notifications card, options visible above and below
+   but not through it. The stock stylesheet also looks nothing like the rest of
+   the app: system fonts, blue selection, square corners.
+
+   Both fixes needed extra specificity to land. `react-datepicker.css` is
+   imported inside the page component, so Next injects it AFTER globals.css —
+   at equal specificity the library wins on document order, and a plain
+   `.react-datepicker-popper { z-index }` rule here was silently discarded.
+   Every selector below is therefore prefixed with `html`, and the few rules
+   fighting the library's deeply-nested selectors keep `!important`.
+   ──────────────────────────────────────────────────────────────────────────── */
+html .react-datepicker-popper {
+  /* Above page content and sticky headers; below dialogs/toasts, which sit at 50+. */
+  z-index: 40 !important;
+}
+
+html .react-datepicker {
+  font-family: inherit;
+  background-color: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.25);
+  overflow: hidden;
+  color: hsl(var(--popover-foreground));
+}
+
+html .react-datepicker__header,
+html .react-datepicker__header--time {
+  background-color: hsl(var(--muted) / 0.4);
+  border-bottom: 1px solid hsl(var(--border));
+  padding: 0.5rem 0;
+}
+
+html .react-datepicker-time__header {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+html .react-datepicker__time-container,
+html .react-datepicker__time-container .react-datepicker__time-box {
+  width: 7rem;
+}
+
+html .react-datepicker__time-container .react-datepicker__time {
+  background-color: hsl(var(--popover));
+}
+
+/* The library targets these through a five-class chain, hence !important. */
+html .react-datepicker__time-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto !important;
+  padding: 0.4rem 0 !important;
+  font-size: 0.8125rem;
+  color: hsl(var(--foreground));
+  transition: background-color 120ms ease;
+}
+
+html .react-datepicker__time-list-item:hover {
+  background-color: hsl(var(--muted)) !important;
+}
+
+html .react-datepicker__time-list-item--selected {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  font-weight: 600 !important;
+}
+
+/* The default arrow is a bare triangle that misses the rounded popup edge. */
+html .react-datepicker__triangle {
+  display: none;
+}
+
+html .react-datepicker__time-list::-webkit-scrollbar {
+  width: 8px;
+}
+html .react-datepicker__time-list::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 4px;
+}
+
+/* Hide the horizontal scrollbar on the top-nav overflow row while keeping it scrollable. */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "heroui-react": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\sanje\\AppData\\Roaming\\npm\\node_modules\\@heroui\\react-mcp\\dist\\stdio.js"
+      ],
+      "env": {}
+    }
+  }
+}

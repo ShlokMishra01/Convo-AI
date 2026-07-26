@@ -1,0 +1,48 @@
+/*
+ * Sticky table header.
+ *
+ * <Table> wraps its <table> in its own `overflow-auto` div. That inner div is
+ * the scrollport `position: sticky` resolves against, and because it is never
+ * height-capped it can never scroll — so a sticky <thead> inside it stays put
+ * and scrolls away with the rows. Neutralising the inner overflow lets the
+ * outer, height-capped container below be the real scrollport.
+ */
+.leads-table-scroll > div {
+  overflow: visible;
+}
+
+.modal {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  right: 0.5rem;
+  bottom: 1rem;
+  margin-right: '-40%';
+  transform: 'translate(-50%, -50%)';
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  padding: 1rem;
+  border-radius: var(--radius);
+  overflow: auto;
+  outline: none;
+  animation: slide-in 0.5s forwards;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Modal scrim stays dark in both themes — no mode-aware token applies. */
+  background: rgb(0 0 0 / 0.749);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

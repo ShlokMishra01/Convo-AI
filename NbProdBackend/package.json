@@ -1,0 +1,64 @@
+{
+  "name": "voice-ai-crm-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Voice AI CRM — a free, open-source, self-hosted CRM for AI voice agents.",
+  "keywords": [
+    "voice-ai-crm",
+    "ai-voice-agent",
+    "crm",
+    "open-source-crm",
+    "self-hosted",
+    "ai-calling",
+    "vapi",
+    "lead-management"
+  ],
+  "homepage": "https://github.com/",
+  "main": "index.js",
+  "scripts": {
+    "dev": "nodemon index.js",
+    "start": "node index.js",
+    "seed": "node scripts/seedTestData.js",
+    "seed:agencies": "node scripts/seedAgencies.js",
+    "seed:all": "node scripts/seedAllData.js"
+  },
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.888.0",
+    "@aws-sdk/s3-request-presigner": "^3.888.0",
+    "@vapi-ai/server-sdk": "^0.1.0",
+    "agenda": "^5.0.0",
+    "axios": "^1.8.4",
+    "bcrypt": "^5.1.1",
+    "body-parser": "^1.20.3",
+    "bull": "^4.16.5",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "date-fns": "^4.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-async-handler": "^1.2.0",
+    "express-session": "^1.18.1",
+    "googleapis": "^148.0.0",
+    "groq-sdk": "^0.26.0",
+    "ioredis": "^5.6.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.11.0",
+    "mongoose": "^8.8.3",
+    "multer": "^2.0.2",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.16",
+    "openai": "^4.102.0",
+    "querystring": "^0.2.1",
+    "razorpay": "^2.9.6",
+    "url": "^0.11.4",
+    "uuid": "^11.0.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

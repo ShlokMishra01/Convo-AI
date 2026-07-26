@@ -1,0 +1,50 @@
+# BolchoCRM — full local stack: MongoDB + backend API + Next.js frontend.
+#
+#   1. cp NbProdBackend/.env.example NbProdBackend/.env   (fill REQUIRED values)
+#   2. docker compose up
+#   3. open http://localhost:3000
+#
+# MONGODB_URI below is overridden to point at the `mongo` service, so you do NOT
+# need to change it in .env — inside Compose, "localhost" would not reach Mongo.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./NbProdBackend
+    restart: unless-stopped
+    env_file:
+      - ./NbProdBackend/.env
+    environment:
+      # Point the app at the Mongo service, not localhost.
+      MONGODB_URI: mongodb://mongo:27017/bolchocrm
+      PORT: "3500"
+      FRONTEND_URL: http://localhost:3000
+      NODE_ENV: production
+    depends_on:
+      - mongo
+    ports:
+      - "3500:3500"
+
+  frontend:
+    build:
+      context: ./NbProdFrontend
+      # NEXT_PUBLIC_* must be set at BUILD time. For a real domain, change these
+      # to your public URLs and rebuild (docker compose build frontend).
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3500
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
