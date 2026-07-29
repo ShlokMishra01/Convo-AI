@@ -55,3 +55,9 @@ NbProdBackend/uploads/
 # Runtime-uploaded branding logos
 NbProdBackend/src/assets/logos/*
 !NbProdBackend/src/assets/logos/.gitkeep
+
+# Editor / AI-assistant local config
+.claude/
+.cursor/
+.vscode/
+.idea/
