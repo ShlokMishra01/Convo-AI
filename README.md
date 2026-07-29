@@ -1,3 +1,14 @@
+<p align="center">
+  <img src=".github/banner.png" alt="Voice AI CRM — the open-source CRM for AI voice agents" width="880">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-2DD4BF.svg"></a>
+  <img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-yes-2DD4BF.svg">
+  <img alt="Stack" src="https://img.shields.io/badge/Next.js%20%C2%B7%20Node.js%20%C2%B7%20MongoDB-1f2937.svg">
+  <img alt="Voice providers" src="https://img.shields.io/badge/voice-Vapi%20%C2%B7%20Bolcho-2DD4BF.svg">
+</p>
+
 # Voice AI CRM
 
 **A free, open-source, self-hosted CRM for AI voice agents.**
