@@ -56,8 +56,7 @@ NbProdBackend/uploads/
 NbProdBackend/src/assets/logos/*
 !NbProdBackend/src/assets/logos/.gitkeep
 
-# Editor / AI-assistant local config
-.claude/
-.cursor/
+# Editor / IDE local config
 .vscode/
 .idea/
+.cursor/
