@@ -9,10 +9,10 @@
  * (or as Docker build args) for a production image.
  */
 
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Voice CRM";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Conversation Agent";
 
 export const APP_TAGLINE =
-  process.env.NEXT_PUBLIC_APP_TAGLINE || "The CRM for AI voice agents";
+  process.env.NEXT_PUBLIC_APP_TAGLINE || "Turn conversations into clear next steps";
 
 // Footer line ("Powered by …"). Empty by default so the OSS build claims nothing.
 export const APP_FOOTER = process.env.NEXT_PUBLIC_APP_FOOTER || "";

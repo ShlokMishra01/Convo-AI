@@ -14,6 +14,9 @@ import {
   Cable,
   Palette,
   ToggleRight,
+  Sparkles,
+  MessageSquareText,
+  ClipboardCheck,
 } from "lucide-react"
 import Image from "next/image"
 import { BolchoLogo, BolchoMark } from "@/components/BolchoLogo"
@@ -43,7 +46,12 @@ import { usePathname } from "next/navigation"
 
 const dashboardNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Leads", url: "/dashboard/leads", icon: Contact },
+  { title: "Conversations", url: "/dashboard/conversations", icon: MessageSquareText },
+  { title: "Contacts", url: "/dashboard/contacts", icon: Contact },
+  { title: "Actions", url: "/dashboard/actions", icon: ClipboardCheck },
+  { title: "Connections", url: "/dashboard/connections", icon: Plug },
+  { title: "Leads", url: "/dashboard/leads", icon: Users },
+  { title: "Call Intelligence", url: "/dashboard/call-intelligence", icon: Sparkles },
   { title: "Bookings", url: "/dashboard/calendar", icon: CalendarDays },
   { title: "Workflows", url: "/dashboard/workflows", icon: Workflow },
   { title: "Lead Sources", url: "/dashboard/lead-sources", icon: Cable },

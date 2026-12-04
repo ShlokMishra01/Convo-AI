@@ -1,7 +1,7 @@
 {
   "name": "voice-ai-crm-frontend",
   "version": "0.1.0",
-  "description": "Frontend for Voice AI CRM — a free, open-source, self-hosted CRM for AI voice agents.",
+  "description": "Frontend for an independent AI conversation-to-action agent.",
   "keywords": [
     "voice-ai-crm",
     "ai-voice-agent",

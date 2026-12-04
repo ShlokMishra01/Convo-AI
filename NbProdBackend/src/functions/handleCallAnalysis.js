@@ -47,7 +47,7 @@ const handleCallAnalysis = async (leadId, userId, outcome, status) => {
     /*
      * Meter the analysed call against the workspace's monthly allowance.
      *
-     * Recorded AFTER the analysis rather than before: by this point the OpenAI
+     * Recorded AFTER the analysis rather than before: by this point the AI
      * cost is already spent, so refusing here would mean paying for the work and
      * throwing it away. The pre-dispatch check in the queue is what actually
      * prevents overage.

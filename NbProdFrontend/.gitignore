@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-conversation-check/
+/.next-conversation-final/
+/.next-audio-fix/
 /out/
 
 # production

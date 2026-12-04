@@ -1,192 +1,118 @@
-<p align="center">
-  <img src=".github/banner.png" alt="Voice AI CRM — the open-source CRM for AI voice agents" width="880">
-</p>
+# Conversation Agent
 
-<p align="center">
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-2DD4BF.svg"></a>
-  <img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-yes-2DD4BF.svg">
-  <img alt="Stack" src="https://img.shields.io/badge/Next.js%20%C2%B7%20Node.js%20%C2%B7%20MongoDB-1f2937.svg">
-  <img alt="Voice providers" src="https://img.shields.io/badge/voice-Vapi%20%C2%B7%20Bolcho-2DD4BF.svg">
-</p>
+Conversation Agent turns meeting transcripts and recordings into organized conversation history, contact context, and reviewable next actions. It is self-hosted and provider-neutral at its core.
 
-# Voice AI CRM
+The product supports transcript paste and audio upload today. Audio is transcribed with Groq Whisper; conversation analysis uses Groq first and Gemini as a fallback. Suggested internal tasks stay inside the workspace. Emails and calendar events are proposals that require a human approval step before execution.
 
-**A free, open-source, self-hosted CRM for AI voice agents.**
+## Product flow
 
-Give your AI voice agents a CRM. Import leads, let an AI agent call them, and every
-call comes back as structured CRM data — a summary, the detected outcome, and
-extracted fields — so your pipeline updates itself. Human agents work the same leads
-alongside the AI: assign, transfer, bulk-edit, and log manual calls, HubSpot-style.
+1. A signed-in workspace member imports a transcript or audio recording and confirms they are authorized to submit it.
+2. The backend stores a private conversation record before processing. Audio is stored outside the public static directory with a configurable retention period.
+3. Audio imports are transcribed with Groq. The agent analyzes the transcript, checks identity claims against quoted evidence, and uses up to five earlier conversations for that contact as context.
+4. Identified people are matched within the current workspace. A valid phone may also create a legacy CRM lead, but imported leads are marked complete so they are not automatically called.
+5. The agent creates internal tasks and external proposals. External proposals remain pending until a person approves them; execution has a second explicit step and is idempotently claimed to avoid concurrent duplicate sends.
 
-Self-host it for free in a few commands. Bring your own voice provider (**Bolcho** or
-**Vapi**, or add your own) and your own OpenAI key — no vendor lock-in, no per-seat
-fees, no paid tier.
+## Repository map
 
-**Free Voice AI CRM · open-source CRM · self-hosted CRM · AI voice agent · AI calling
-software · voice agent lead management · Vapi CRM · Next.js + Node.js + MongoDB**
-
-> Licensed under **AGPL-3.0** — free to self-host, modify, and use commercially in
-> your own business. See [License](#license).
-
----
-
-## Features
-
-- **AI voice calling** — an outbound scheduler dials queued leads through a
-  pluggable voice provider and records the result.
-- **Automatic post-call analysis** — after each call, OpenAI writes a summary,
-  classifies the outcome, and extracts structured data against a schema you define.
-- **Leads workspace** — filters, bulk operations (including arithmetic on numeric
-  fields), assignment and transfer between agents, and a performance overview.
-- **Human + AI agents together** — assign leads to teammates, transfer between them,
-  and log manual calls that land in the same timeline without consuming AI analysis.
-- **Lead sources** — import from **HubSpot**, **Zoho**, and **Facebook Lead Ads**,
-  or push leads in via a per-workspace webhook.
-- **Bookings & workflows** — meeting scheduling and automated follow-up sequences.
-- **Multi-workspace** with role-based access and optional white-label branding.
-
----
-
-## Voice providers — Bolcho, Vapi, or your own
-
-The voice layer is pluggable. **Two providers ship built in:**
-
-| Provider | How to enable |
-|----------|---------------|
-| **Bolcho** (default) | `CALL_PROVIDER=bolcho` — each workspace pastes its own Bolcho key in the CRM |
-| **Vapi**             | `CALL_PROVIDER=vapi` — set `VOLA_TOKEN` to your Vapi API key |
-
-**Adding another provider (Retell, Twilio, ElevenLabs, …) is one file.** Create
-`src/services/callingProviders/<name>Provider.js` exporting two functions:
-
-```js
-async function initiateCall({ formattedPhoneNumber, assistantId, phoneNumberId, agency }) { /* place call → { id, status, ... } */ }
-async function getCallStatus(callId, agency) { /* fetch call → normalized stats */ }
-module.exports = { initiateCall, getCallStatus };
+```text
+NbProdFrontend/                 Next.js app and authenticated workspace UI
+  src/app/dashboard/conversations  Import, history, transcript, analysis, and action review
+  src/app/dashboard/contacts       Workspace contact list
+  src/app/dashboard/actions       Workspace action center
+  src/app/allutils/lib/api.js      Axios API client with JWT and FormData handling
+NbProdBackend/                  Express API and MongoDB models
+  index.js                       Middleware, routes, database readiness, server startup
+  src/routes/v1/conversationAgentRoutes.js
+  src/controllers/conversationAgentController.js
+  src/services/conversationAgentService.js
+  src/services/aiProvider.js      Groq analysis/transcription and Gemini fallback
+  src/models/conversationModel.js
+  src/models/conversationContactModel.js
+  src/models/conversationActionModel.js
+  src/utils/tenantScope.js        JWT-derived workspace access rules
+  storage/conversations/         Private audio by default (not served as static files)
 ```
 
-Register it in [`src/services/callingProviders/index.js`](NbProdBackend/src/services/callingProviders/index.js)
-and select it with `CALL_PROVIDER`. In every case, **you bring your own voice
-account** — no calling credits are bundled with this project.
+The older CRM, lead-source, calendar, and calling routes remain in the repository for existing installations. They are not the primary product navigation. Automatic outbound calling is disabled unless `AUTO_DIAL_ENABLED=true` is explicitly set.
 
----
+## Run locally
 
-## Integrations — bring your own app
+Requirements: Node.js 20+, MongoDB 7+, and npm.
 
-Because this is self-hosted, each deployment connects integrations using **its own
-developer apps** — there is no shared cloud app, and there can't be (the
-OAuth secrets would have to be public). This is normal and the code is built for it:
-if you don't configure an integration, it simply doesn't appear in the UI.
+1. Create a local MongoDB data directory and start MongoDB on `127.0.0.1:27017`.
+2. Copy `NbProdBackend/.env.example` to `NbProdBackend/.env`. Set a MongoDB URI, different random `ACCESS_TOKEN` and `REFRESH_TOKEN` values, and a stable 32-character `ENCRYPTION_KEY`.
+3. Add a server-side `GROQ_API_KEY`; optionally add `GEMINI_API_KEY` for fallback. Never put either key in a `NEXT_PUBLIC_*` variable or commit `.env`.
+4. Install and start the backend:
 
-| Integration | What you create | Notes |
-|-------------|-----------------|-------|
-| HubSpot | A HubSpot app (OAuth) **or** just a Private App token | Token path needs no app at all |
-| Zoho | A Zoho Self Client **or** OAuth app | Per-workspace Self Client works with no server config |
-| Facebook Lead Ads | A Meta app (Facebook Login for Business) | Requires a public HTTPS URL for OAuth + webhooks |
-| Google (sign-in, calendar) | A Google Cloud OAuth client | Optional |
+   ```powershell
+   cd NbProdBackend
+   npm install
+   npm run dev
+   ```
 
-Step-by-step setup for each lives in [`docs/integrations/`](docs/integrations/).
+5. In another terminal, configure `NbProdFrontend/.env.local` with `NEXT_PUBLIC_API_URL=http://localhost:3500`, then install and start it:
 
----
+   ```powershell
+   cd NbProdFrontend
+   npm install
+   npm run dev
+   ```
 
-## Tech stack
+6. Open `http://localhost:3000`, create an account, sign in, then open **Conversations**. The **Run sample** button exercises the synthetic demo transcript without consuming an AI key.
 
-- **Frontend** — Next.js 15 (App Router), React Query, Tailwind + shadcn/ui
-- **Backend** — Node.js + Express, Mongoose (MongoDB), Agenda for scheduling
-- **AI** — OpenAI for post-call analysis (bring your own key)
+MongoDB and app ports can be changed through `MONGODB_URI`, `PORT`, `BACKEND_URL`, `FRONTEND_URL`, and `NEXT_PUBLIC_API_URL`. CORS permits the configured frontend origin and localhost during development.
 
----
+## Conversation API
 
-## Quickstart
+All workspace routes below require the normal bearer JWT. Tenant ownership is derived from the verified token, never from a workspace ID supplied by the browser.
 
-### Prerequisites
-- **Node.js 20+** and **MongoDB** (local or hosted), **or** just **Docker**.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/conversations` | Import transcript or multipart audio; requires `consentConfirmed=true` |
+| `GET` | `/api/conversations` | List workspace conversations (transcripts omitted from list response) |
+| `GET` | `/api/conversations/:id` | Read one conversation and its transcript/analysis |
+| `GET` | `/api/conversations/:id/audio` | Read private audio with workspace authorization |
+| `DELETE` | `/api/conversations/:id` | Delete conversation, its actions, and its private audio |
+| `GET` | `/api/conversations/contacts` | List contacts created from conversation history |
+| `GET` | `/api/conversations/actions` | List workspace tasks and approval proposals |
+| `PATCH` | `/api/conversations/actions/:id` | Complete tasks, approve/reject proposals, or execute an approved email |
+| `POST` | `/api/integrations/google-meet/sync` | Manually import available Meet transcripts after OAuth and user authorization |
 
-### Option A — Docker (everything in one command)
+`POST /api/conversations` accepts JSON or multipart form data. Useful JSON fields are `transcript`, `title`, `source`, `sourceLabel`, `participants`, `startedAt`, `durationSeconds`, `externalConversationId`, `idempotencyKey`, `consentConfirmed`, and `sourceMetadata`. Audio uploads use an `audio` file field; accepted formats are flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, and webm, up to 25 MB. Repeated external IDs and idempotency keys return the original record rather than duplicating it.
 
-```bash
-git clone <your-repo-url> bolchocrm && cd bolchocrm
-cp NbProdBackend/.env.example NbProdBackend/.env   # then edit the REQUIRED values
-docker compose up
-```
+An import may return `202` with a persisted record and `processingStatus: "failed"` if the AI provider is unavailable. The failure is shown in the UI; the source is retained for investigation rather than reporting a fabricated success.
 
-This starts MongoDB, the backend (`:3500`), and the frontend (`:3000`). Open
-http://localhost:3000.
+## AI and execution configuration
 
-### Option B — Run locally without Docker
+`GROQ_API_KEY` powers Whisper transcription and primary analysis. `GEMINI_API_KEY` is the analysis fallback. Workspace keys configured in the existing account settings take precedence and are encrypted at rest. The model names can be changed with `GROQ_ANALYSIS_MODEL`, `GROQ_TRANSCRIPTION_MODEL`, and `GEMINI_ANALYSIS_MODEL`.
 
-```bash
-# 1. Backend
-cd NbProdBackend
-cp .env.example .env            # fill in MONGODB_URI, ACCESS_TOKEN, REFRESH_TOKEN, ENCRYPTION_KEY
-npm install
-npm run dev                     # http://localhost:3500
+`CONVERSATION_RETENTION_DAYS` defaults to 90 (configurable from 1 to 3650 days). Expired conversations, related action records, and stored audio are removed by the backend cleanup task. `CONVERSATION_STORAGE_DIR` can point to a private mounted volume.
 
-# 2. Frontend (new terminal)
-cd NbProdFrontend
-cp .env.example .env.local
-npm install
-npm run dev                     # http://localhost:3000
-```
+Email sending needs `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and optionally `SMTP_FROM`. The AI proposal is editable by the user, requires approval, then requires a separate **Send approved email** action. Calendar proposals remain safely queued until a real calendar account integration is connected; the API reports that missing connection instead of claiming an event was created.
 
-Then sign up at http://localhost:3000 — the first account creates your workspace.
+## Integration boundaries
 
-### Minimum configuration to boot
+- **Google Meet:** the Integrations page can reauthorize the existing Google account with the Meet read-only scope and manually sync completed conference records, transcript entries, and participants from the last 30 days. The user must affirm authorization before sync. This is a manual sync; automatic completed-meeting notifications and Meet recording downloads are not implemented. Google transcript availability depends on the meeting and account settings, and transcript entries are available for a limited period.
+- **Zoom:** automatic transcript/recording ingestion is not implemented yet. A real deployment needs a Zoom OAuth app, cloud-recording/transcript permissions, a reachable webhook URL, signature validation, and transcript retrieval. Use universal import until that adapter is configured.
+- **WhatsApp Business Calling:** the platform exposes call signaling and real-time media negotiation, but this app does not yet consume the live media feed or receive recordings. Personal WhatsApp audio is never captured. Use universal import for an authorized transcript or recording supplied by an approved calling stack.
+- **PBX and telephony:** universal transcript/audio import works; provider-specific signed webhook adapters are not implemented yet.
 
-Only four backend variables are truly required: `MONGODB_URI`, `ACCESS_TOKEN`,
-`REFRESH_TOKEN`, and `ENCRYPTION_KEY`. Generate the secrets with:
+The existing integrations section is available for legacy email, messaging, calendar, and lead-source connectors. Provider SDK calls and tokens stay on the backend. An existing Google Calendar connection alone is not enough; reauthorize it through the new Integrations page to grant Meet read access.
 
-```bash
-openssl rand -hex 32   # ACCESS_TOKEN, REFRESH_TOKEN (use two different ones)
-openssl rand -hex 16   # ENCRYPTION_KEY (must be 32 characters)
-```
+## Security and operations
 
-Everything else — voice provider, OpenAI key, integrations — can be added later,
-much of it directly in the CRM UI (Settings) rather than in `.env`.
+- Conversation, contact, and action records are scoped by `agencyId`; regular users see their own records, while workspace managers can see their workspace.
+- JWT claims determine the acting user and workspace. Client-supplied IDs do not widen access.
+- Private audio is not served from `/uploads` or another public static route. Use the authenticated audio endpoint.
+- The demo uses synthetic content. Real imports require an explicit authorization confirmation.
+- Keep `.env` files, provider keys, SMTP passwords, and signing keys out of source control and client bundles. Rotate any key that was pasted into a chat or otherwise exposed.
+- Back up MongoDB and the private audio storage volume together. Retention deletes expire records and their audio; it does not replace a backup policy.
+- Outbound voice dialing is disabled by default. Enabling `AUTO_DIAL_ENABLED=true` opts back into the legacy calling scheduler.
 
----
+## Verification
 
-## Configuration
-
-All backend settings are documented inline in
-[`NbProdBackend/.env.example`](NbProdBackend/.env.example); the frontend's are in
-[`NbProdFrontend/.env.example`](NbProdFrontend/.env.example). Two things are worth
-knowing:
-
-- **Per-workspace keys live in the UI, not `.env`.** A workspace owner sets their
-  Bolcho calling key and their OpenAI analysis key under **Settings** — stored
-  encrypted at rest. The `.env` values (`OPENAI_API_KEY`, etc.) are only a
-  deployment-wide *fallback* for single-tenant setups.
-- **`ENCRYPTION_KEY` must stay stable.** It encrypts those stored keys; changing it
-  makes previously-saved keys unreadable (they can just be re-entered).
-
----
-
-## Repository layout
-
-```
-NbProdBackend/     Express + Mongoose API, scheduler, call handling, integrations
-NbProdFrontend/    Next.js app (dashboard, leads, settings)
-docs/              Setup & integration guides
-docker-compose.yml One-command local stack
-```
-
-## Documentation
-
-- [`docs/integrations/`](docs/integrations/) — connect HubSpot, Zoho, Facebook, Google
-
----
-
-## Contributing
-
-Issues and pull requests are welcome. For substantial changes, open an issue first
-to discuss the approach. Please don't commit real credentials — `.env` is gitignored
-and `.env.example` is the template.
+The frontend is Next.js 15 and the backend is Express 4 with Mongoose 8. Run `npm run build` in `NbProdFrontend` to verify the production bundle. Backend files use CommonJS and can be syntax checked with `node --check <file>`.
 
 ## License
 
-Voice AI CRM is licensed under the **GNU Affero General Public License v3.0**
-(AGPL-3.0). You may use, modify, and self-host it freely, including for internal
-business use. If you run a modified version as a network service, the AGPL requires
-you to make your source available to its users. See [LICENSE](LICENSE) for the full
-text.
+This repository is licensed under AGPL-3.0-only. See [LICENSE](LICENSE).

@@ -1,5 +1,7 @@
 /node_modules
 /.env
+/.local-mongo-test/
+/storage/
 .vercel
 ./Dockerfile
 ./nginx.conf

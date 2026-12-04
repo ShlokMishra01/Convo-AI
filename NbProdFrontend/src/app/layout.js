@@ -1,4 +1,3 @@
-import { Inter } from "next/font/google"
 import "./globals.css"
 import Providers from "./providers"
 import { SITE_NAME, SITE_URL, CORE_TERMS, organizationSchema, JsonLd } from "@/lib/seo"
@@ -6,13 +5,6 @@ import { APP_TAGLINE } from "@/lib/brand"
 
 // Neutral, brand-configurable title used across the app shell.
 const SITE_TITLE = `${SITE_NAME} — ${APP_TAGLINE}`
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700", "800"],
-  display: "swap",
-})
 
 /*
  * This file is a SERVER component on purpose.
@@ -31,7 +23,7 @@ export const metadata = {
     template: `%s — ${SITE_NAME}`,
   },
   description:
-    "A CRM built for AI voice agents. Leads arrive, your agents call them, outcomes come back automatically — with workflows, industry templates and WhatsApp, email and SMS follow-up.",
+    "Import meeting transcripts and recordings, organize conversations into contact history, and review AI suggested follow-up tasks before they are acted on.",
   keywords: CORE_TERMS.join(", "),
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
@@ -55,16 +47,15 @@ export const metadata = {
     siteName: SITE_NAME,
     url: SITE_URL,
     title: SITE_TITLE,
-    description: "Run AI voice agents on your own pipeline. Bring your own calling key.",
-    images: [{ url: "/bolcho-crm.png", width: 540, height: 196, alt: SITE_NAME }],
+    description: "Turn transcripts and recordings into organized contact history and reviewable next steps.",
+    images: [{ url: "/icon.png", alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
-    description: "Run AI voice agents on your own pipeline. Bring your own calling key.",
-    images: ["/bolcho-crm.png"],
+    description: "Turn transcripts and recordings into organized contact history and reviewable next steps.",
+    images: ["/icon.png"],
   },
-  icons: { icon: "/favicon.ico" },
   category: "business",
 }
 
@@ -81,7 +72,7 @@ export default function RootLayout({ children }) {
         {/* Site-wide organisation identity, for the knowledge panel. */}
         <JsonLd data={organizationSchema()} />
       </head>
-      <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -172,11 +172,8 @@ const AgencySchema = mongoose.Schema(
       trim: true,
     },
     /*
-     * This workspace's own OpenAI API key, used for post-call analysis and other
-     * CRM AI features. Stored ENCRYPTED (utils/encryption.js) and never returned
-     * to the client in plaintext — the API only reports whether one is set and a
-     * masked preview. Falls back to the deployment-wide OPENAI_API_KEY when unset.
-     * See utils/aiKey.js for resolution order.
+     * Legacy workspace OpenAI key retained so older encrypted values are not
+     * discarded by schema changes. Runtime analysis now uses Groq/Gemini keys.
      */
     openaiApiKey: {
       type: String,
@@ -184,6 +181,8 @@ const AgencySchema = mongoose.Schema(
       trim: true,
       select: false, // never comes back on ordinary Agency reads
     },
+    groqApiKey: { type: String, required: false, trim: true, select: false },
+    geminiApiKey: { type: String, required: false, trim: true, select: false },
     // When true, agency owner can view/update their own calling provider token
     // Controlled exclusively by super admin
     allowAgencyTokenEdit: {

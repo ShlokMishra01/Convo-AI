@@ -3,10 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  LayoutDashboard, Users, Settings, Layers, Contact, Plug, Workflow,
-  CalendarDays, BarChart3, Cable, Palette, ToggleRight, ChevronDown,
-} from "lucide-react"
+import { LayoutDashboard, Users, Settings, Contact, Plug, ClipboardCheck, MessageSquareText, Palette, ToggleRight, ChevronDown } from "lucide-react"
 import { BolchoLogo } from "@/components/BolchoLogo"
 import { NavUser } from "@/components/nav-user"
 import { TeamSwitcher } from "@/components/team-switcher"
@@ -41,33 +38,10 @@ import { roleLabel } from "@/lib/roles"
  */
 
 const dashboardNavItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Leads", url: "/dashboard/leads", icon: Contact },
-  {
-    title: "Engage",
-    icon: Workflow,
-    items: [
-      { title: "Bookings", url: "/dashboard/calendar", icon: CalendarDays, desc: "Meetings booked from your calls" },
-      { title: "Workflows", url: "/dashboard/workflows", icon: Workflow, desc: "Automate call sequences and follow-ups" },
-    ],
-  },
-  {
-    title: "Agents",
-    icon: Users,
-    adminOnly: true,
-    items: [
-      { title: "Voice Agents", url: "/dashboard/voice-agents", icon: Layers, adminOnly: true, desc: "Configure your AI callers" },
-      { title: "Human Agents", url: "/dashboard/users", icon: Users, adminOnly: true, desc: "Your team and their assigned leads" },
-    ],
-  },
-  {
-    title: "Connections",
-    icon: Cable,
-    items: [
-      { title: "Lead Sources", url: "/dashboard/lead-sources", icon: Cable, desc: "Import leads from HubSpot, Zoho, Facebook" },
-      { title: "Integrations", url: "/dashboard/integrations", icon: Plug, desc: "Connect the tools your team already uses" },
-    ],
-  },
+  { title: "Conversations", url: "/dashboard/conversations", icon: MessageSquareText },
+  { title: "Contacts", url: "/dashboard/contacts", icon: Contact },
+  { title: "Actions", url: "/dashboard/actions", icon: ClipboardCheck },
+  { title: "Integrations", url: "/dashboard/connections", icon: Plug },
 ]
 
 const superAdminNavItems = [
@@ -78,10 +52,7 @@ const superAdminNavItems = [
   { title: "Platform Features", url: "/super-admin/features", icon: ToggleRight },
 ]
 
-const settingsNavItems = [
-  { title: "Settings", url: "/dashboard/configurations", icon: Settings },
-  { title: "Dashboard Settings", url: "/dashboard/settings", icon: BarChart3, ownerOnly: true },
-]
+const settingsNavItems = [{ title: "Settings", url: "/dashboard/configurations", icon: Settings }]
 
 /* A single top-level nav item that is a direct link (Dashboard, Leads). */
 function NavLink({ item, active }) {

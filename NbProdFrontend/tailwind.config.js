@@ -75,8 +75,8 @@ module.exports = {
   			}
   		},
   		fontFamily: {
-  			sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-  			'inter': 'var(--font-inter)',
+        sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        'inter': ['ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

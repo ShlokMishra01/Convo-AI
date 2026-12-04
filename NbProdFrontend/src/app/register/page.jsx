@@ -2,11 +2,11 @@ import RegisterPageClient from "./RegisterPageClient"
 import { pageMeta, breadcrumbSchema, JsonLd } from "@/lib/seo"
 
 export const metadata = pageMeta({
-  title: "Create your free workspace",
+  title: "Create your workspace",
   description:
-    "Start free on Bolcho CRM. Create a workspace in under a minute, bring your own calling key, and point an AI voice agent at your leads. No credit card required.",
+    "Create a private workspace for authorized conversation processing, contact history, and follow-up actions.",
   path: "/register",
-  keywords: ["free CRM signup", "start free voice AI CRM"],
+  keywords: ["conversation agent signup", "conversation intelligence workspace"],
 })
 
 export default function Page() {

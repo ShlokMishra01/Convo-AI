@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Instrument_Serif } from "next/font/google"
 import { BolchoLogo } from "@/components/BolchoLogo"
 import api from "@/app/allutils/lib/api"
 import { Check, ArrowRight, Minus } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { SEO_PLANS } from "@/lib/planData"
 
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400" })
+const display = { className: "font-serif" }
 
 /* Order and labels for the comparison table. Mirrors LIMIT_LABELS server-side. */
 const LIMIT_ROWS = [

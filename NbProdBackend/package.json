@@ -1,7 +1,7 @@
 {
   "name": "voice-ai-crm-backend",
   "version": "1.0.0",
-  "description": "Backend API for Voice AI CRM — a free, open-source, self-hosted CRM for AI voice agents.",
+  "description": "Backend API for an independent AI conversation-to-action agent.",
   "keywords": [
     "voice-ai-crm",
     "ai-voice-agent",
@@ -17,6 +17,7 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
+    "test": "node --test tests/*.test.js",
     "seed": "node scripts/seedTestData.js",
     "seed:agencies": "node scripts/seedAgencies.js",
     "seed:all": "node scripts/seedAllData.js"
@@ -29,6 +30,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.888.0",
     "@aws-sdk/s3-request-presigner": "^3.888.0",
+    "@google/genai": "^3.7.0",
     "@vapi-ai/server-sdk": "^0.1.0",
     "agenda": "^5.0.0",
     "axios": "^1.8.4",
@@ -42,6 +44,8 @@
     "express": "^4.21.1",
     "express-async-handler": "^1.2.0",
     "express-session": "^1.18.1",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
     "googleapis": "^148.0.0",
     "groq-sdk": "^0.26.0",
     "ioredis": "^5.6.0",
@@ -51,7 +55,6 @@
     "multer": "^2.0.2",
     "node-cron": "^3.0.3",
     "nodemailer": "^6.9.16",
-    "openai": "^4.102.0",
     "querystring": "^0.2.1",
     "razorpay": "^2.9.6",
     "url": "^0.11.4",

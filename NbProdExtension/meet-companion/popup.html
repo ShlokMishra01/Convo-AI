@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Bolcho Meet Companion</title>
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: 320px; padding: 14px; margin: 0; color: #0f172a; font-size: 13px; }
+      h1 { font-size: 15px; margin: 0 0 8px; }
+      label { display: block; margin-bottom: 10px; font-size: 12px; font-weight: 600; }
+      input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
+      button { padding: 8px 12px; border: none; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; font-size: 12px; }
+      button.secondary { background: #e2e8f0; color: #0f172a; }
+      .row { display: flex; gap: 8px; margin-top: 8px; }
+      .status { margin-top: 10px; padding: 8px; border-radius: 6px; background: #f1f5f9; font-size: 12px; line-height: 1.4; }
+    </style>
+  </head>
+  <body>
+    <h1>Bolcho Meet Companion</h1>
+    <label>
+      Backend API URL
+      <input id="apiUrl" type="url" placeholder="http://localhost:5000" />
+    </label>
+    <label>
+      Dashboard App URL
+      <input id="appUrl" type="url" placeholder="http://localhost:3000" />
+    </label>
+    <label>
+      Workspace Bearer Token (JWT)
+      <input id="authToken" type="password" placeholder="Paste your CRM access token" />
+    </label>
+    <div class="row">
+      <button id="save">Save &amp; Verify</button>
+      <button id="openApp" class="secondary">Open Connections</button>
+    </div>
+    <div id="status" class="status">Not verified yet.</div>
+    <script src="popup.js"></script>
+  </body>
+</html>

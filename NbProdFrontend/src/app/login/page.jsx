@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/seo"
 // indexed but low priority — noIndex would break the sitemap's link graph.
 export const metadata = pageMeta({
   title: "Sign in",
-  description: "Sign in to your Bolcho CRM workspace.",
+  description: "Sign in to your Conversation Agent workspace.",
   path: "/login",
 })
 

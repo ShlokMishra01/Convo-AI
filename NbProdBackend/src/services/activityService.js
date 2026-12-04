@@ -502,6 +502,8 @@ async function logCall(params) {
     outcome,
     recordingUrl,
     transcript,
+      summary,
+      provider,
     callId,
     status = 'success',
     error
@@ -512,10 +514,14 @@ async function logCall(params) {
     outcome,
     recordingUrl: recordingUrl || null,
     transcript: transcript || null,
+      summary: summary || null,
+      aiProvider: provider || null,
     callId: callId || null
   };
 
-  const description = `Call completed${duration ? ` (${duration})` : ''}${outcome ? ` - ${outcome}` : ''}`;
+  const description = summary
+    ? String(summary).slice(0, 1000)
+    : `Call completed${duration ? ` (${duration})` : ''}${outcome ? ` - ${outcome}` : ''}`;
 
   return createActivity({
     leadId,

@@ -2,7 +2,7 @@
  * Calling Provider Resolver
  *
  * Reads CALL_PROVIDER env variable and returns the correct provider implementation.
- * Supported values: "vapi", "bolcho" (default: "bolcho")
+ * Supported values: "vapi", "bolcho" (legacy opt-in only)
  *
  * Usage:
  *   const { getProvider } = require("./callingProviders");
@@ -11,7 +11,7 @@
  *   const callStats = await provider.getCallStatus(...);
  */
 
-const PROVIDER = (process.env.CALL_PROVIDER || "bolcho").toLowerCase().trim();
+const PROVIDER = (process.env.CALL_PROVIDER || "vapi").toLowerCase().trim();
 
 let _cached = null;
 
@@ -24,10 +24,11 @@ function getProvider() {
       console.log("[CallingProvider] Using VAPI provider");
       break;
     case "bolcho":
-    default:
       _cached = require("./bolchoProvider");
-      console.log("[CallingProvider] Using Bolcho provider");
+      console.log("[CallingProvider] Using legacy Bolcho provider (explicit opt-in)");
       break;
+    default:
+      throw new Error(`Unsupported CALL_PROVIDER: ${PROVIDER}`);
   }
 
   return _cached;
@@ -37,7 +38,7 @@ function getProvider() {
  * Returns the active provider name (for logging / debugging).
  */
 function getProviderName() {
-  return PROVIDER === "vapi" ? "vapi" : "bolcho";
+  return PROVIDER;
 }
 
 module.exports = { getProvider, getProviderName };

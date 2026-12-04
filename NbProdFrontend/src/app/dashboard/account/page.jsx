@@ -42,7 +42,7 @@ const AccountPage = () => {
   const [passwordError, setPasswordError] = useState("");
   const [newAgencyToken, setNewAgencyToken] = useState("");
   const [confirmRotate, setConfirmRotate] = useState(false);
-  const [newAiKey, setNewAiKey] = useState("");
+  const [newAiKeys, setNewAiKeys] = useState({ groq: "", gemini: "" });
   const api = useApi();
   const queryClient = useQueryClient();
 
@@ -174,7 +174,7 @@ const AccountPage = () => {
     },
   });
 
-  // ── AI Analysis (OpenAI) key ──────────────────────────────────────────────
+  // ── AI provider keys ──────────────────────────────────────────────────────
   const { data: aiKey, isLoading: aiKeyLoading } = useQuery({
     queryKey: ["ai-key", effectiveAgencyId],
     queryFn: async () => (await api.get("/api/agency/ai-key")).data,
@@ -182,25 +182,25 @@ const AccountPage = () => {
   });
 
   const updateAiKeyMutation = useMutation({
-    mutationFn: async (apiKey) => (await api.put("/api/agency/ai-key", { apiKey })).data,
-    onSuccess: () => {
+    mutationFn: async ({ provider, apiKey }) => (await api.put("/api/agency/ai-key", { provider, apiKey })).data,
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries(["ai-key"]);
-      toast.success("OpenAI API key saved");
-      setNewAiKey("");
+      toast.success(`${variables.provider === "groq" ? "Groq" : "Gemini"} API key saved`);
+      setNewAiKeys((keys) => ({ ...keys, [variables.provider]: "" }));
     },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || "Failed to save the OpenAI key");
+      toast.error(error?.response?.data?.message || "Failed to save the AI provider key");
     },
   });
 
   const removeAiKeyMutation = useMutation({
-    mutationFn: async () => (await api.delete("/api/agency/ai-key")).data,
-    onSuccess: () => {
+    mutationFn: async (provider) => (await api.delete(`/api/agency/ai-key?provider=${provider}`)).data,
+    onSuccess: (_data, provider) => {
       queryClient.invalidateQueries(["ai-key"]);
-      toast.success("OpenAI API key removed");
+      toast.success(`${provider === "groq" ? "Groq" : "Gemini"} API key removed`);
     },
     onError: (error) => {
-      toast.error(error?.response?.data?.message || "Failed to remove the OpenAI key");
+      toast.error(error?.response?.data?.message || "Failed to remove the AI provider key");
     },
   });
 
@@ -424,113 +424,43 @@ const AccountPage = () => {
                 )}
               </SettingsSection>
 
-              {/* ── AI Analysis (OpenAI) ──────────────────────── */}
-              <SettingsSection
-                id="ai-analysis"
-                title="AI Analysis"
-                description="After each call, the CRM uses OpenAI to write a summary, detect the outcome, and extract structured data. Add your own OpenAI API key to power this."
-                className="animate-fadeInUp"
-              >
-                <div className="px-5 py-5 border-b border-hairline">
-                  <div className="flex items-center gap-2 mb-3">
-                    {aiKey?.hasWorkspaceKey ? (
-                      <>
-                        <ShieldCheck className="h-4 w-4 text-success shrink-0" />
-                        <span className="text-sm font-medium text-foreground">Using this workspace&rsquo;s key</span>
-                      </>
-                    ) : aiKey?.envFallbackAvailable ? (
-                      <>
-                        <ShieldCheck className="h-4 w-4 text-success shrink-0" />
-                        <span className="text-sm font-medium text-foreground">Using the server default key</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShieldAlert className="h-4 w-4 text-warning shrink-0" />
-                        <span className="text-sm font-medium text-foreground">No key configured</span>
-                      </>
-                    )}
-                  </div>
-
-                  {aiKeyLoading ? (
-                    <Skeleton className="h-12 w-full rounded-lg" />
-                  ) : aiKey?.hasWorkspaceKey ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted px-4 py-3">
-                      <p className="font-mono text-sm text-foreground tracking-wide break-all">
-                        {aiKey.maskedKey || "sk-••••"}
-                      </p>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="gap-1.5 text-muted-foreground hover:text-destructive"
-                        onClick={() => removeAiKeyMutation.mutate()}
-                        disabled={removeAiKeyMutation.isPending}
-                      >
-                        {removeAiKeyMutation.isPending
-                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : <Trash2 className="h-3.5 w-3.5" />}
-                        Remove
-                      </Button>
+              {/* ── AI Analysis providers ───────────────────── */}
+              <SettingsSection id="ai-analysis" title="AI Analysis"
+                description="Groq analyzes calls first. Gemini is used automatically if Groq is unavailable. Provider keys stay encrypted on the server."
+                className="animate-fadeInUp">
+                {[
+                  { id: "groq", label: "Groq (primary)", placeholder: "gsk_…", link: "https://console.groq.com/keys", env: "GROQ_API_KEY" },
+                  { id: "gemini", label: "Google Gemini (fallback)", placeholder: "AQ.…", link: "https://aistudio.google.com/apikey", env: "GEMINI_API_KEY" },
+                ].map((provider) => {
+                  const status = aiKey?.[provider.id];
+                  return <div key={provider.id} className="px-5 py-5 border-b border-hairline last:border-0 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        {status?.hasWorkspaceKey || status?.envFallbackAvailable
+                          ? <ShieldCheck className="h-4 w-4 text-success" />
+                          : <ShieldAlert className="h-4 w-4 text-warning" />}
+                        <span className="text-sm font-medium text-foreground">{provider.label}</span>
+                        <span className="text-xs text-muted-foreground">{status?.hasWorkspaceKey ? status.maskedKey : status?.envFallbackAvailable ? `Configured with ${provider.env}` : "Not configured"}</span>
+                      </div>
+                      {status?.hasWorkspaceKey && <Button size="sm" variant="ghost" className="gap-1.5 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeAiKeyMutation.mutate(provider.id)} disabled={removeAiKeyMutation.isPending}>
+                        {removeAiKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} Remove
+                      </Button>}
                     </div>
-                  ) : aiKey?.envFallbackAvailable ? (
-                    <div className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
-                      Call analysis is already working using a server-wide key set by whoever
-                      runs this deployment. Add a key below only if you want this workspace to
-                      bill against its own OpenAI account instead.
-                    </div>
-                  ) : (
-                    <div className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-6 text-center">
-                      <p className="text-sm text-foreground font-medium">Call analysis is off</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Add an{" "}
-                        <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer"
-                           className="font-medium text-foreground underline underline-offset-2">OpenAI API key</a>{" "}
-                        to turn on summaries, outcomes, and structured data after each call.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="mt-3">
-                    <Callout icon={Info}>
-                      Your key is encrypted before it is stored and never shown again in full —
-                      only the first and last few characters. You are billed by OpenAI directly
-                      for usage.
-                    </Callout>
-                  </div>
-                </div>
-
-                <SettingRow
-                  stacked
-                  label={aiKey?.hasWorkspaceKey ? "Replace key" : "Add key"}
-                  description={
-                    <>Create one at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">platform.openai.com/api-keys</a>. It starts with <span className="font-mono">sk-</span>.</>
-                  }
-                  control={
                     <div className="flex flex-wrap items-center gap-2">
-                      <Input
-                        type="password"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="sk-…"
-                        className="w-full sm:w-96 font-mono"
-                        value={newAiKey}
-                        onChange={(e) => setNewAiKey(e.target.value)}
-                      />
-                      <Button
-                        size="sm"
-                        onClick={() => updateAiKeyMutation.mutate(newAiKey.trim())}
-                        disabled={updateAiKeyMutation.isPending || !newAiKey.trim()}
-                        className="gap-1.5"
-                      >
-                        {updateAiKeyMutation.isPending
-                          ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          : <KeyRound className="h-3.5 w-3.5" />}
-                        {updateAiKeyMutation.isPending
-                          ? "Saving…"
-                          : aiKey?.hasWorkspaceKey ? "Replace key" : "Save key"}
+                      <Input type="password" autoComplete="off" spellCheck={false} placeholder={provider.placeholder}
+                        className="w-full sm:w-96 font-mono" value={newAiKeys[provider.id]}
+                        onChange={(e) => setNewAiKeys((keys) => ({ ...keys, [provider.id]: e.target.value }))} />
+                      <Button size="sm" className="gap-1.5" disabled={updateAiKeyMutation.isPending || !newAiKeys[provider.id].trim()}
+                        onClick={() => updateAiKeyMutation.mutate({ provider: provider.id, apiKey: newAiKeys[provider.id].trim() })}>
+                        {updateAiKeyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
+                        {status?.hasWorkspaceKey ? "Replace key" : "Save key"}
                       </Button>
+                      <a href={provider.link} target="_blank" rel="noopener noreferrer" className="text-xs underline underline-offset-2">Get a key</a>
                     </div>
-                  }
-                />
+                  </div>;
+                })}
+                <div className="px-5 py-4"><Callout icon={Info}>Keys are encrypted before storage and never returned in full. Add the same variables to the backend .env file for deployment-wide defaults.</Callout></div>
               </SettingsSection>
 
               {/* ── Workspace ─────────────────────────────────── */}

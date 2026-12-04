@@ -1,9 +1,8 @@
 import Link from "next/link"
-import { Instrument_Serif } from "next/font/google"
 import { cn } from "@/lib/utils"
 import { Info, AlertTriangle, Lightbulb, ArrowRight, ExternalLink } from "lucide-react"
 
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400" })
+const display = { className: "font-serif" }
 
 /** Page title + standfirst. Every docs page opens with one. */
 export function DocsHeader({ eyebrow, title, intro }) {

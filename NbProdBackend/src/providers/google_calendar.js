@@ -75,7 +75,7 @@ async function testConnection({ credentials }) {
  * @param {string} [params.calendarId] - Calendar ID (default: primary)
  * @param {boolean} [params.createMeetingLink] - Whether to create Google Meet link (default: false)
  */
-async function createEvent({ credentials, title, description, startTime, endTime, durationMinutes, attendeeEmail, calendarId = 'primary', createMeetingLink = false }) {
+async function createEvent({ credentials, title, description, startTime, endTime, durationMinutes, attendeeEmail, calendarId = 'primary', createMeetingLink = false, eventId }) {
   if (!credentials || !credentials.access_token) {
     throw new Error('Missing or invalid credentials');
   }
@@ -106,6 +106,7 @@ async function createEvent({ credentials, title, description, startTime, endTime
     start: { dateTime: startTime, timeZone: 'UTC' },
     end: { dateTime: end, timeZone: 'UTC' }
   };
+  if (eventId && /^[a-f0-9]{5,1024}$/.test(eventId)) event.id = eventId;
 
   // Add Google Meet link if requested
   if (createMeetingLink) {
@@ -126,11 +127,15 @@ async function createEvent({ credentials, title, description, startTime, endTime
   }
 
   const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
-  const res = await calendar.events.insert({
-    calendarId,
-    requestBody: event,
-    conferenceDataVersion: createMeetingLink ? 1 : 0
-  });
+  let res;
+  try {
+    res = await calendar.events.insert({ calendarId, requestBody: event, conferenceDataVersion: createMeetingLink ? 1 : 0 });
+  } catch (error) {
+    // Calendar action retries reuse the same client-generated event id so a
+    // timed-out insert cannot create a duplicate invitation.
+    if (error.code !== 409 || !event.id) throw error;
+    res = await calendar.events.get({ calendarId, eventId: event.id });
+  }
 
   // Extract meeting link from response
   const meetingLink = res.data.conferenceData?.entryPoints?.find(ep => ep.entryPointType === 'video')?.uri;

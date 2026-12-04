@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 import { useBranding } from "@/contexts/BrandingContext"
+import { APP_NAME } from "@/lib/brand"
 
 /**
  * Sets the tab title to the workspace name inside the app.
@@ -24,8 +25,8 @@ export default function DynamicTitle() {
     if (!inApp) return // leave marketing/docs titles to the metadata API
 
     document.title = !isDefault && branding?.companyName
-      ? `${branding.companyName} — Bolcho CRM`
-      : "Bolcho CRM"
+      ? `${branding.companyName} — ${APP_NAME}`
+      : APP_NAME
   }, [branding, isDefault, pathname])
 
   return null

@@ -43,7 +43,7 @@ router.post("/users/:id/allocate-credits", tokenHandler, allocateCreditsToUser);
 // Calling provider token management
 router.put("/calling-token", tokenHandler, updateAgencyToken);
 
-// AI Analysis (OpenAI) key — bring your own, encrypted at rest
+// AI Analysis (Groq/Gemini) keys — bring your own, encrypted at rest
 router.get("/ai-key", tokenHandler, getAiKeyStatus);
 router.put("/ai-key", tokenHandler, updateAiKey);
 router.delete("/ai-key", tokenHandler, deleteAiKey);

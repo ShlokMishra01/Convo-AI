@@ -5,6 +5,7 @@
 
 const asyncHandler = require('express-async-handler');
 const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const { google } = require('googleapis');
 const CommunicationProvider = require('../models/communicationProviderModel');
 const User = require('../models/userModel');
@@ -14,6 +15,7 @@ const { encrypt } = require('../utils/encryption');
 const CALENDAR_SCOPES = [
   'https://www.googleapis.com/auth/calendar',
   'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/meetings.space.readonly',
   'https://www.googleapis.com/auth/userinfo.email', // Needed to get user's email for embed URL
   'https://www.googleapis.com/auth/userinfo.profile' // Needed for People API
 ];
@@ -54,12 +56,17 @@ const authorizeGoogleCalendar = asyncHandler(async (req, res) => {
   }
 
   const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
-  const state = crypto.randomBytes(32).toString('hex');
+  const state = jwt.sign({
+    purpose: 'google_calendar_oauth',
+    userId: targetUser._id.toString(),
+    agencyId: targetAgencyId.toString(),
+    nonce: crypto.randomBytes(32).toString('hex'),
+  }, process.env.ACCESS_TOKEN, { expiresIn: '10m' });
   const authUrl = oauth2Client.generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent',
     scope: CALENDAR_SCOPES,
-    state: JSON.stringify({ userId: targetUser._id.toString(), agencyId: targetAgencyId.toString(), nonce: state })
+    state
   });
 
   res.status(200).json({ authUrl });
@@ -88,7 +95,8 @@ const handleGoogleCalendarCallback = asyncHandler(async (req, res) => {
 
   let stateData;
   try {
-    stateData = JSON.parse(state || '{}');
+    stateData = jwt.verify(String(state || ''), process.env.ACCESS_TOKEN);
+    if (stateData.purpose !== 'google_calendar_oauth') throw new Error('Invalid OAuth state purpose');
   } catch {
     return res.redirect(`${frontendBase}/dashboard/integrations?calendar=error&message=invalid_state`);
   }
@@ -96,6 +104,11 @@ const handleGoogleCalendarCallback = asyncHandler(async (req, res) => {
   const { userId, agencyId } = stateData;
   if (!userId || !agencyId) {
     return res.redirect(`${frontendBase}/dashboard/integrations?calendar=error&message=invalid_state`);
+  }
+  const stateUser = await User.findOne({ _id: userId, agencyId }).select('_id');
+  const stateAgency = await Agency.findById(agencyId).select('_id');
+  if (!stateUser || !stateAgency) {
+    return res.redirect(`${frontendBase}/dashboard/connections?google=error&message=workspace_changed`);
   }
 
   // Check if agency has a custom domain configured

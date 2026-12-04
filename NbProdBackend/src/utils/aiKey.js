@@ -2,40 +2,34 @@ const Agency = require("../models/agencyModel");
 const { decrypt } = require("./encryption");
 
 /**
- * Resolve the OpenAI API key to use for a workspace's AI features
+ * Resolve workspace AI credentials. Workspace keys are encrypted at rest;
+ * environment keys provide deployment-wide fallbacks.
  * (post-call analysis, outcome mapping, and any future CRM AI usage).
  *
  * Precedence:
  *   1. The workspace's own key, set in the CRM under Settings → AI Analysis.
  *      Stored encrypted at rest (see utils/encryption.js) and decrypted here
  *      only at the moment of use.
- *   2. OPENAI_API_KEY from the environment — a deployment-wide fallback that
- *      suits a single-tenant self-host who would rather set one key in .env
- *      than fill it in per workspace.
- *
- * Returns null when neither is set, so callers can fail with a clear,
- * actionable message ("add a key in Settings → AI Analysis") instead of
- * constructing a client that 401s on every call.
- *
- * NOTE: no key is ever bundled with this open-source release. Each deployment
- * brings its own — either per workspace in the UI, or via the env fallback.
+ * Groq is primary; Gemini is the fallback. No key is bundled with the app.
  */
-async function resolveOpenAiKey(agencyId) {
+async function resolveAiCredentials(agencyId) {
+  const credentials = { groq: null, gemini: null };
   if (agencyId) {
     try {
-      const agency = await Agency.findById(agencyId).select("openaiApiKey").lean();
-      const stored = agency?.openaiApiKey;
-      if (stored) {
-        const key = decrypt(stored);
-        if (key) return key;
+      const agency = await Agency.findById(agencyId)
+        .select("+groqApiKey +geminiApiKey").lean();
+      for (const provider of ["groq", "gemini"]) {
+        const stored = agency?.[`${provider}ApiKey`];
+        if (stored) credentials[provider] = decrypt(stored);
       }
     } catch (err) {
-      // A bad/rotated ENCRYPTION_KEY makes stored keys undecryptable — log and
-      // fall through to the env key rather than taking analysis down entirely.
-      console.error("[aiKey] Could not read workspace OpenAI key:", err.message);
+      console.error("[aiKey] Could not read workspace AI credentials:", err.message);
     }
   }
-  return process.env.OPENAI_API_KEY || null;
+  return {
+    groq: credentials.groq || process.env.GROQ_API_KEY || null,
+    gemini: credentials.gemini || process.env.GEMINI_API_KEY || null,
+  };
 }
 
-module.exports = { resolveOpenAiKey };
+module.exports = { resolveAiCredentials };

@@ -107,11 +107,6 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    // First-party platform domains
-    if (hostMatches('neobound.ai') || hostMatches('bolcho.ai')) {
-      return callback(null, true);
-    }
-
     // Check if origin matches any active agency domain
     try {
       const normalizedOrigin = normalizeDomain(origin);

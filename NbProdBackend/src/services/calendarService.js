@@ -34,7 +34,8 @@ async function createEvent({
   context,
   sendMeetingLink = undefined,
   isInternalBooking = undefined,
-  eventKeyword = undefined // Optional keyword to prefix event title
+  eventKeyword = undefined,
+  idempotencyEventId = undefined
 }) {
   const provider = await CommunicationProvider.findOne({
     _id: providerId,
@@ -144,7 +145,8 @@ async function createEvent({
     endTime: finalEndTime,
     durationMinutes: finalConfig.durationMinutes,
     attendeeEmail: resolvedAttendee || undefined,
-    createMeetingLink: finalConfig.sendMeetingLink && !finalConfig.isInternalBooking
+    createMeetingLink: finalConfig.sendMeetingLink && !finalConfig.isInternalBooking,
+    eventId: idempotencyEventId,
   });
 
   // Include resolved start time for updating lead's lastBookingDetails

@@ -3,7 +3,7 @@
  *
  * Metered primarily on **calls analysed per month**, because that is the only
  * meaningful variable cost the platform bears: the customer's own calling key
- * pays for telephony, but every answered call runs an OpenAI analysis pass on
+ * pays for telephony, but every answered call runs an AI analysis pass on
  * our account (callHandler.js). Stored leads are close to free, so they act as a
  * generous secondary cap rather than the primary lever.
  *

@@ -891,6 +891,11 @@ const resetPassword = asyncHandler(async (req, res) => {
 
 // Helper function to send email
 const sendResetEmail = async (email, otp) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
+    console.warn("Email delivery is not configured; set EMAIL_USER and EMAIL_PASSWORD to send verification or reset codes.");
+    return false;
+  }
+
   try {
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST || "smtp.gmail.com",

@@ -24,10 +24,14 @@
     ]
   },
   "include": [
-    "next-env.d.ts",
-    ".next/types/**/*.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    ".next-audio-fix/types/**/*.ts",
+    ".next-conversation-check/types/**/*.ts",
+    ".next-conversation-final/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-run-debug/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

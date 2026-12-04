@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 
 // Encryption key from environment variable. Used to encrypt stored third-party
-// secrets (workspace OpenAI keys, etc.) at rest.
+// secrets (workspace AI provider keys, etc.) at rest.
 const DEFAULT_DEV_KEY = 'default-32-character-secret-key!'; // Must be 32 characters
 const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || DEFAULT_DEV_KEY;
 

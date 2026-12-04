@@ -3,6 +3,10 @@ const axios = require('axios');
 const User = require('../models/userModel.js'); // Adjust the path as per your project structure
 const Call = require('../models/callsModel.js'); // Adjust the path as per your project structure
 const Agency = require('../models/agencyModel.js');
+const Lead = require('../models/leadModel.js');
+const { resolveAiCredentials } = require('../utils/aiKey.js');
+const { analyzeConversation, transcribeWithGroq } = require('../services/aiProvider.js');
+const activityService = require('../services/activityService.js');
 const { BOLCHO_BASE_URL } = require('../services/callingProviders/bolchoProvider.js');
 const {
     resolveTenantScope,
@@ -14,6 +18,88 @@ const {
 // for the agency clause only and the user clause is added explicitly.
 const scopedCallFilter = (scope, extra = {}) =>
     scopedFilter(scope, { userId: scope.userId, ...extra }, { byUser: false });
+
+const analyzeManualCall = asyncHandler(async (req, res) => {
+    let scope;
+    try { scope = await resolveTenantScope(req); }
+    catch (err) { return handleScopeError(err, res); }
+    const { leadId, transcript } = req.body || {};
+    if (!leadId || typeof transcript !== 'string' || transcript.trim().length < 20 || transcript.length > 80000) {
+        return res.status(400).json({ message: "Choose a client and provide a transcript between 20 and 80,000 characters." });
+    }
+    const lead = await Lead.findOne(scopedFilter(scope, { _id: leadId }));
+    if (!lead) return res.status(404).json({ message: "Client not found or access denied" });
+    try {
+        const credentials = await resolveAiCredentials(scope.agencyId);
+        const proposal = await analyzeConversation({ credentials, prompt: `Analyze this client call transcript. Return JSON with successEvaluation as a short call outcome string, summary as a concise factual summary, structuredData containing identity {firstName,lastName,email,phone,company,location}, requirements {productsOrServices,needs,budget,timeline,preferences,businessContext}, and followUp {nextAction,suggestedDate,priority}, plus analysis {sentiment,buyerIntent,keyPoints,concerns,questions,objections,commitments}. Use null for unknown facts. Recommendations must be clearly marked as recommendations. Do not guess.\n\nTranscript:\n${transcript.trim()}` });
+        return res.status(200).json({ proposal: { ...proposal, transcript: transcript.trim() } });
+    } catch (error) {
+        return res.status(502).json({ message: error.message, status: "failed" });
+    }
+});
+
+const transcribeManualAudio = asyncHandler(async (req, res) => {
+    let scope;
+    try { scope = await resolveTenantScope(req); }
+    catch (err) { return handleScopeError(err, res); }
+    if (!req.file?.buffer) return res.status(400).json({ message: "Upload an audio recording" });
+    const credentials = await resolveAiCredentials(scope.agencyId);
+    if (!credentials.groq) return res.status(400).json({ message: "Configure a Groq key to transcribe audio" });
+    try {
+        const transcript = await transcribeWithGroq(credentials.groq, req.file.buffer, req.file.originalname, req.file.mimetype);
+        return res.status(200).json({ transcript, provider: "groq", model: process.env.GROQ_TRANSCRIPTION_MODEL || "whisper-large-v3-turbo" });
+    } catch (error) {
+        return res.status(502).json({ message: `Audio transcription failed: ${error.message}`, status: "failed" });
+    }
+});
+
+const saveManualCall = asyncHandler(async (req, res) => {
+    let scope;
+    try { scope = await resolveTenantScope(req); }
+    catch (err) { return handleScopeError(err, res); }
+    const { leadId, callId, transcript, proposal, approvedFields = [] } = req.body || {};
+    if (!leadId || !callId || typeof transcript !== "string" || !proposal || typeof proposal !== "object") {
+        return res.status(400).json({ message: "A client, call ID, transcript, and reviewed analysis are required." });
+    }
+    const lead = await Lead.findOne(scopedFilter(scope, { _id: leadId }));
+    if (!lead) return res.status(404).json({ message: "Client not found or access denied" });
+    if (lead.manualInteractions?.some((item) => item.callId === callId)) {
+        return res.status(200).json({ message: "This call was already saved", leadId: lead._id, idempotent: true });
+    }
+    const data = proposal.structuredData || {};
+    const identity = data.identity || {};
+    const allowed = new Set(["firstName", "lastName", "email", "phone", "company", "location"]);
+    for (const field of approvedFields) {
+        if (allowed.has(field) && typeof identity[field] === "string" && identity[field].trim()) lead[field] = identity[field].trim();
+    }
+    if (data.requirements && typeof data.requirements === "object") {
+        const knownRequirements = Object.fromEntries(Object.entries(data.requirements).filter(([, value]) => value !== null && value !== undefined && value !== ""));
+        lead.requirements = { ...(lead.requirements || {}), ...knownRequirements };
+    }
+    const followUp = data.followUp || {};
+    const nextActionTime = followUp.suggestedDate ? new Date(followUp.suggestedDate) : null;
+    lead.manualInteractions = lead.manualInteractions || [];
+    lead.manualInteractions.push({
+        callId, transcript: transcript.slice(0, 80000),
+        summary: typeof proposal.summary === "string" ? proposal.summary.slice(0, 4000) : "",
+        analysis: proposal.analysis || {}, structuredData: data,
+        provider: ["groq", "gemini"].includes(proposal.provider) ? proposal.provider : "unknown",
+        nextAction: typeof followUp.nextAction === "string" ? followUp.nextAction.slice(0, 500) : "",
+        nextActionTime: nextActionTime && !Number.isNaN(nextActionTime.getTime()) ? nextActionTime : null,
+    });
+    await lead.save();
+    try {
+        await activityService.logCall({
+            leadId: lead._id, userId: scope.userId, agencyId: scope.agencyId,
+            duration: 0, outcome: "Manual call analyzed", transcript: transcript.slice(0, 80000),
+            callId, status: "success", summary: proposal.summary,
+            provider: proposal.provider,
+        });
+    } catch (error) {
+        console.error("[manualCall] Activity timeline could not be updated:", error.message);
+    }
+    return res.status(201).json({ message: "Reviewed call saved to the client history", leadId: lead._id });
+});
 
 const getCalls = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
@@ -341,5 +427,8 @@ module.exports = {
     getCalls,
     getCallLogs,
     getcallDetails,
-    getCallRecording
+    getCallRecording,
+    transcribeManualAudio,
+    analyzeManualCall,
+    saveManualCall
 }

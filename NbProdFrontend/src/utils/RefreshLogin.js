@@ -40,6 +40,18 @@ const RefreshLogin = () => {
     }
 
     const refresh = async () => {
+      // Public pages should not make an unauthenticated refresh request on a
+      // fresh visit. Successful logins set this non-HttpOnly hint alongside
+      // the backend's refresh cookie; protected pages still validate through
+      // the server regardless of this hint.
+      const hasSessionHint = document.cookie
+        .split(';')
+        .some((cookie) => cookie.trim() === 'isLoggedIn=true');
+      if (isPublicPath() && !hasSessionHint) {
+        setIsAuthReady(true);
+        return;
+      }
+
       try {
         // Call refresh endpoint - it will use the httpOnly cookie automatically
         // The cookie check happens on the backend, so we just try the request
@@ -164,7 +176,7 @@ const RefreshLogin = () => {
       }
     };
     
-    // Always attempt refresh on mount (only once)
+    // Validate an existing session on mount (only once).
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Empty dependency array - only run once on mount

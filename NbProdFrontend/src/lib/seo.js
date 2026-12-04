@@ -8,7 +8,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")
 
 // Product name — configurable so the open-source build isn't hardwired to a brand.
-export const SITE_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Voice CRM"
+export const SITE_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Conversation Agent"
 
 /**
  * The phrases this product should actually be found for. Kept here rather than
@@ -16,14 +16,11 @@ export const SITE_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Voice CRM"
  * obvious what we are claiming to be.
  */
 export const CORE_TERMS = [
-  "voice AI CRM",
-  "AI calling CRM",
-  "free CRM for sales teams",
-  "AI voice agent CRM",
-  "outbound calling software",
-  "lead management for voice agents",
-  "AI cold calling software",
-  "CRM with AI phone calls",
+  "conversation intelligence",
+  "conversation-to-action assistant",
+  "meeting transcript analysis",
+  "AI follow-up tasks",
+  "conversation contact management",
 ]
 
 /** Build a page's metadata with canonical URL and social cards filled in. */
@@ -89,10 +86,9 @@ export const softwareAppSchema = (plans = []) => ({
 export const organizationSchema = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Bolcho",
+  name: SITE_NAME,
   url: SITE_URL,
-  logo: `${SITE_URL}/bolcho-crm.png`,
-  sameAs: ["https://app.bolchoai.in"],
+  logo: `${SITE_URL}/icon.png`,
 })
 
 export const faqSchema = (faqs) => ({

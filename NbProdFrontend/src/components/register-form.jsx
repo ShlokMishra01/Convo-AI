@@ -50,7 +50,7 @@ export function RegisterForm() {
     if (!validate()) return
 
     try {
-      await register.mutateAsync({
+      const registration = await register.mutateAsync({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         companyName: form.companyName.trim(),
@@ -65,7 +65,11 @@ export function RegisterForm() {
         password: form.password,
       })
 
-      toast.success("Workspace created — welcome")
+      if (registration?.verificationSent === false) {
+        toast.warning("Workspace created and signed in, but the verification email was not sent. Configure SMTP in the backend .env to enable email delivery.")
+      } else {
+        toast.success("Workspace created — welcome")
+      }
       router.push("/dashboard")
     } catch (err) {
       const message =
@@ -81,7 +85,7 @@ export function RegisterForm() {
           Create your workspace
         </h1>
         <p className="text-muted-foreground">
-          Start running AI voice agents on your own leads. No credit card required.
+          Import a conversation, understand its context, and organize the follow-through.
         </p>
       </div>
 

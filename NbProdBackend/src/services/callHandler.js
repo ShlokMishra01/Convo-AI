@@ -5,12 +5,12 @@ const Call = require("../models/callsModel");
 const User = require("../models/userModel");
 const Category = require("../models/categoryModel");
 const UnprocessedLead = require("../models/unprocessedLeadModel");
-const OpenAi = require("openai");
 const axios = require("axios");
 const { mapOutcome, getCategoryOutcomes } = require("../utils/outcomeMapper");
 const { defaultOutcomes } = require("../scripts/seedDefaultOutcomes");
 const StructuredDataSchema = require("../models/structuredDataSchemaModel");
-const { resolveOpenAiKey } = require("../utils/aiKey");
+const { resolveAiCredentials } = require("../utils/aiKey");
+const { analyzeConversation } = require("./aiProvider");
 
 let agendaInstance;
 
@@ -669,23 +669,11 @@ async function callAnalysis(leadId, callStats, token) {
       const basePrompt = category.prompt || "";
       const dynamicPrompt = buildDynamicPrompt(outcomeDef, structuredDataSchema, basePrompt);
       
-      // Per-workspace key set in Settings → AI Analysis, falling back to the
-      // deployment-wide OPENAI_API_KEY. No key ships with the open-source build.
-      const openAiKey = await resolveOpenAiKey(agencyId);
-      if (!openAiKey) {
-        throw new Error(
-          "No OpenAI API key configured for this workspace. Add one in " +
-            "Settings → AI Analysis (or set OPENAI_API_KEY) to enable call analysis."
-        );
-      }
-      const client = new OpenAi(openAiKey);
-
-      let aiResponse = await client.responses.create({
-        model: "o4-mini",
-        input: `current_date_time: ${currentTime} (timezone: ${userTimezone}).\ntranscript: "${transcriptText}".\nended_reason: "${reason}".\n\n${dynamicPrompt}`,
+      const credentials = await resolveAiCredentials(agencyId);
+      const response = await analyzeConversation({
+        credentials,
+        prompt: `Return a JSON object with successEvaluation (string), summary (string), structuredData (object), and analysis (object). Use null for unknown facts and never infer missing client data.\ncurrent_date_time: ${currentTime} (timezone: ${userTimezone}).\ntranscript: ${transcriptText}\nended_reason: ${reason}\n\n${dynamicPrompt}`,
       });
-
-      const response = parseAIResponse(aiResponse.output_text);
       const outcome = {
         duration: durationInSeconds,
         status: callStats.status,
@@ -714,6 +702,7 @@ async function callAnalysis(leadId, callStats, token) {
           recordingUrl: callStats.recordingUrl,
           recordingPath: callStats.recordingPath,
           analysis: analysis,
+          aiProvider: response.provider,
           ended_reason: reason,
           structuredData: data,
         };

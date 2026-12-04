@@ -1,55 +1,25 @@
-const constants = require("../constants.js");
+const multer = require("multer");
+
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode ? res.statusCode : 500;
-  switch (statusCode) {
-    case constants.VALIDATION_ERROR:
-      res.json({
-        title: "Validation Failed",
-        message: err.message,
-        stackTrace: err.stack,
-      });
-      break;
-    case constants.NOT_FOUND:
-      res.json({
-        title: "Not Found",
-        message: err.message,
-        stackTrace: err.stack,
-      });
-      break;
-    case constants.UNAUTHORIZED:
-      res.json({
-        title: "Person Unauthorized",
-        message: err.message,
-        stackTrace: err.stack,
-      });
-      break;
-    case constants.FORBIDDEN:
-      res.json({
-        title: "Forbidden",
-        message: err.message,
-        stackTrace: err.stack,
-      });
-      break;
-    case constants.SERVER_ERROR:
-      res.json({
-        title: "Server Error",
-        message: err.message,
-        stackTrace: err.stack,
-      });
-      break;
-      
-    default:
-      console.error("Unhandled error:", err);
-      console.error("Error stack:", err.stack);
-      // Send error response even in default case
-      res.status(statusCode || 500).json({
-        success: false,
-        title: "Server Error",
-        message: err.message || "An unexpected error occurred",
-        ...(process.env.NODE_ENV === 'development' && { stackTrace: err.stack }),
-      });
-      break;
+  if (res.headersSent) return next(err);
+
+  let statusCode = Number(err.status || err.statusCode);
+  if (!Number.isInteger(statusCode) || statusCode < 400 || statusCode > 599) {
+    statusCode = res.statusCode >= 400 ? res.statusCode : 500;
   }
+  if (err instanceof multer.MulterError) {
+    statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+  } else if (err.name === "ValidationError" || err.name === "CastError") {
+    statusCode = 400;
+  } else if (err.code === 11000) {
+    statusCode = 409;
+  }
+
+  const message = statusCode >= 500
+    ? "The server could not complete this request. The operation has been logged for diagnosis."
+    : String(err.message || "The request could not be processed").slice(0, 1000);
+  if (statusCode >= 500) console.error(`[http] ${req.method} ${req.originalUrl} failed:`, err.message);
+  res.status(statusCode).json({ success: false, title: statusCode >= 500 ? "Server Error" : "Request Failed", message });
 };
 
 module.exports = errorHandler;

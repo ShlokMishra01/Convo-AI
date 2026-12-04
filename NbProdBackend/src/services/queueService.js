@@ -22,6 +22,7 @@ const workflowService = require("./workflowService");
 const { mapOutcome } = require("../utils/outcomeMapper");
 const activityService = require("./activityService");
 const { canAnalyseCall } = require("../utils/planLimits");
+const autoDialEnabled = () => process.env.AUTO_DIAL_ENABLED === "true";
 
 // Initialize Agenda
 const agenda = new Agenda({
@@ -216,11 +217,14 @@ const initializeQueueProcessor = async (retryCount = 0) => {
         console.log(`Cancelled ${canceled} existing check-completed-calls job(s) with old schedule`);
       }
       
-      // Schedule the processor to run every 15 seconds
-      agenda.every("15 seconds", "process-next-lead");
-
-      // Schedule check-completed-calls to run every 30 seconds
-      agenda.every("30 seconds", "check-completed-calls");
+      // Outbound calling is a legacy optional capability; it is disabled by default.
+      if (autoDialEnabled()) {
+        agenda.every("15 seconds", "process-next-lead");
+        agenda.every("30 seconds", "check-completed-calls");
+      } else {
+        await agenda.cancel({ name: { $in: ["process-next-lead", "check-completed-calls"] } });
+        console.log("Outbound calling is disabled (set AUTO_DIAL_ENABLED=true to opt in)");
+      }
       // Schedule cleanup for orphaned handle-specific-call jobs
       agenda.every("20 minutes", "cleanup-orphaned-jobs");
 
@@ -774,6 +778,7 @@ async function processClaimedLead(nextLead) {
 const MAX_CALLS_PER_TICK = parseInt(process.env.MAX_CALLS_PER_TICK, 10) || 25;
 
 agenda.define("process-next-lead", async (job) => {
+  if (!autoDialEnabled()) return;
   try {
     const claimed = [];
     for (let i = 0; i < MAX_CALLS_PER_TICK; i++) {
@@ -800,7 +805,15 @@ agenda.define("process-next-lead", async (job) => {
   }
 });
 
+agenda.define("process-conversation-agent", async (job) => {
+  const { agencyId, userId, conversationId, retry } = job.attrs.data || {};
+  if (!agencyId || !userId || !conversationId) throw new Error("Conversation processing job is missing its tenant or conversation identifier");
+  const { processConversation } = require("./conversationAgentService");
+  await processConversation({ agencyId, userId }, conversationId, { retry: Boolean(retry) });
+});
+
 agenda.define("check-completed-calls", async (job) => {
+  if (!autoDialEnabled()) return;
   try {
     // Find calls that are still "in-progress"
     const activeCalls = await Call.find({

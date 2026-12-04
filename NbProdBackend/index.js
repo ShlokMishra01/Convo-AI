@@ -32,6 +32,7 @@ const facebookLeadSourceRoutes = require("./src/routes/v1/facebookLeadSourceRout
 const webhookLeadSourceRoutes = require("./src/routes/v1/webhookLeadSourceRoutes.js");
 const leadSourceCatalogRoutes = require("./src/routes/v1/leadSourceCatalogRoutes.js");
 const testWebhookReceiverRoutes = require("./src/routes/v1/testWebhookReceiverRoutes.js");
+const conversationAgentRoutes = require("./src/routes/v1/conversationAgentRoutes.js");
 
 const {
   initializeQueueProcessor,
@@ -45,6 +46,8 @@ const cookieParser = require("cookie-parser");
 const bodyParser = require("body-parser");
 const path = require("path");
 const mongoose = require("mongoose");
+const { cleanupExpiredConversations } = require("./src/services/conversationAgentService.js");
+const { cleanupAbandonedUploads } = require("./src/services/audioUploadService.js");
 
 dbConnection();
 
@@ -74,7 +77,7 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 // bodyParser.urlencoded is separate (form submissions); bodyParser.json() is redundant with express.json() and removed.
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -129,12 +132,24 @@ app.use("/api/lead-sources/webhook", webhookLeadSourceRoutes); // Custom webhook
 app.use("/api/lead-sources/catalog", leadSourceCatalogRoutes);
 app.use("/api/workflows", workflowRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/conversations", conversationAgentRoutes);
+app.use("/api/integrations/google-meet", require("./src/routes/v1/googleMeetRoutes.js"));
 
 // Test webhook receiver — dev only, no auth required
 app.use("/api/test-webhook-receiver", testWebhookReceiverRoutes);
 
 app.get("/", async (req, res) => {
   res.json({ message: "Server is running" });
+});
+
+app.get("/api/health", (_req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? "ok" : "not_ready",
+    service: "conversation-agent-api",
+    database: databaseReady ? "connected" : "disconnected",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use(errorHandler);
@@ -184,6 +199,13 @@ const startServer = async () => {
         .catch((err) => {
           console.error("Failed to initialize queue processor:", err);
         });
+      const retentionTimer = setInterval(() => {
+        cleanupExpiredConversations().catch((err) => console.error("Conversation retention cleanup failed:", err.message));
+        cleanupAbandonedUploads().catch((err) => console.error("Abandoned upload cleanup failed:", err.message));
+      }, 24 * 60 * 60 * 1000);
+      retentionTimer.unref();
+      cleanupExpiredConversations().catch((err) => console.error("Conversation retention cleanup failed:", err.message));
+      cleanupAbandonedUploads().catch((err) => console.error("Abandoned upload cleanup failed:", err.message));
     })
     .on("error", (err) => {
       if (err.code === "EADDRINUSE") {

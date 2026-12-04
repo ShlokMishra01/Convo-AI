@@ -1,0 +1,32 @@
+const express = require("express");
+const router = express.Router();
+const tokenHandler = require("../../middlewares/validateTokenHandler");
+const controller = require("../../controllers/conversationAgentController");
+
+router.use(tokenHandler);
+router.post("/", controller.upload, controller.importConversation);
+router.get("/", controller.listConversations);
+router.get("/analytics", controller.workspaceAnalytics);
+router.get("/providers/diagnostics", controller.providerDiagnosticsHandler);
+router.get("/prospects/search", controller.prospectSearch);
+router.post("/uploads/init", controller.initChunkedUpload);
+router.get("/uploads/:sessionId", controller.getChunkedUploadStatus);
+router.put("/uploads/:sessionId/chunk", controller.uploadChunkMiddleware, controller.uploadSessionChunk);
+router.post("/uploads/:sessionId/complete", controller.completeChunkedUpload);
+router.delete("/uploads/:sessionId", controller.cancelChunkedUpload);
+router.get("/contacts", controller.listContacts);
+router.post("/contacts", controller.createContactHandler);
+router.get("/contacts/:id", controller.getContactDetailHandler);
+router.post("/email/draft", controller.draftProspectEmailHandler);
+router.post("/email/save", controller.saveProspectEmailDraftHandler);
+router.get("/actions", controller.listActions);
+router.patch("/actions/:id", controller.updateAction);
+router.post("/:id/reanalyze", controller.reanalyzeConversationHandler);
+router.get("/:id/chat", controller.getChatHistoryHandler);
+router.post("/:id/chat", controller.postChatMessageHandler);
+router.post("/:id/retry", controller.retryConversation);
+router.get("/:id/audio", controller.getAudio);
+router.get("/:id", controller.getConversation);
+router.delete("/:id", controller.removeConversation);
+
+module.exports = router;

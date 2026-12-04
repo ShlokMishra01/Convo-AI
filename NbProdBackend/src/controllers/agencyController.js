@@ -948,14 +948,8 @@ const updateAgencyToken = asyncHandler(async (req, res) => {
 });
 
 /*
- * ── AI Analysis (OpenAI) key ─────────────────────────────────────────────────
- *
- * The CRM's post-call analysis uses OpenAI. Rather than baking a key into the
- * code (which is what open-sourcing this made unacceptable), each workspace
- * supplies its own, here. The key is encrypted at rest and NEVER returned in
- * plaintext — the read endpoint reports only whether one is set and a masked
- * preview. When a workspace has no key, the deployment-wide OPENAI_API_KEY (if
- * present) is used as a fallback; see utils/aiKey.js.
+ * ── AI provider keys ────────────────────────────────────────────────────────
+ * Workspace Groq/Gemini keys are encrypted at rest and only returned masked.
  */
 
 // Resolve which agency the request acts on (owner → own; super admin → active).
@@ -964,14 +958,14 @@ function resolveTargetAgencyId(reqUser) {
   return isSuperAdmin ? reqUser.activeAgencyId || agencyId : agencyId;
 }
 
-// sk-abcd...wxyz — enough to recognise the key, not enough to use it.
+// Keep a recognisable prefix and suffix without returning the credential.
 function maskKey(key) {
   if (!key) return null;
   if (key.length <= 12) return "•".repeat(key.length);
   return `${key.slice(0, 5)}…${key.slice(-4)}`;
 }
 
-// @desc  Report whether this workspace has an OpenAI key set (masked only)
+// @desc  Report AI provider key status without exposing credentials
 // @route GET /api/agency/ai-key
 // @access Agency owner / super admin
 const getAiKeyStatus = asyncHandler(async (req, res) => {
@@ -985,29 +979,24 @@ const getAiKeyStatus = asyncHandler(async (req, res) => {
     return res.status(400).json({ message: "Agency context required" });
   }
 
-  const agency = await Agency.findById(targetAgencyId).select("+openaiApiKey");
+  const agency = await Agency.findById(targetAgencyId).select("+groqApiKey +geminiApiKey");
   if (!agency) {
     return res.status(404).json({ message: "Agency not found" });
   }
 
-  let maskedKey = null;
-  if (agency.openaiApiKey) {
-    try {
-      maskedKey = maskKey(decrypt(agency.openaiApiKey));
-    } catch {
-      maskedKey = "•••• (unreadable — re-enter your key)";
+  const providerStatus = (provider) => {
+    const encrypted = agency[`${provider}ApiKey`];
+    let maskedKey = null;
+    if (encrypted) {
+      try { maskedKey = maskKey(decrypt(encrypted)); }
+      catch { maskedKey = "•••• (unreadable — re-enter your key)"; }
     }
-  }
-
-  return res.status(200).json({
-    hasWorkspaceKey: Boolean(agency.openaiApiKey),
-    maskedKey,
-    // So the UI can say "analysis already works via a server-wide key".
-    envFallbackAvailable: Boolean(process.env.OPENAI_API_KEY),
-  });
+    return { hasWorkspaceKey: Boolean(encrypted), maskedKey, envFallbackAvailable: Boolean(process.env[`${provider.toUpperCase()}_API_KEY`]) };
+  };
+  return res.status(200).json({ groq: providerStatus("groq"), gemini: providerStatus("gemini") });
 });
 
-// @desc  Set/replace this workspace's OpenAI key
+// @desc  Set/replace this workspace's Groq or Gemini key
 // @route PUT /api/agency/ai-key
 // @access Agency owner / super admin
 const updateAiKey = asyncHandler(async (req, res) => {
@@ -1022,32 +1011,29 @@ const updateAiKey = asyncHandler(async (req, res) => {
   }
 
   const { apiKey } = req.body;
+  const provider = req.body.provider;
+  if (!["groq", "gemini"].includes(provider)) return res.status(400).json({ message: "Choose Groq or Gemini" });
   if (!apiKey || typeof apiKey !== "string" || !apiKey.trim()) {
-    return res.status(400).json({ message: "An OpenAI API key is required" });
+    return res.status(400).json({ message: `A ${provider} API key is required` });
   }
-  // OpenAI keys start with "sk-". Reject obvious mistakes early rather than
-  // storing a value that will only 401 later, deep inside a call.
-  if (!apiKey.trim().startsWith("sk-")) {
-    return res.status(400).json({
-      message: "That doesn't look like an OpenAI API key (they start with \"sk-\").",
-    });
-  }
+  if (provider === "groq" && !apiKey.trim().startsWith("gsk_")) return res.status(400).json({ message: "That doesn't look like a Groq API key" });
+  if (provider === "gemini" && !/^(AQ\.|AIza)/.test(apiKey.trim())) return res.status(400).json({ message: "That doesn't look like a Gemini API key" });
 
   const agency = await Agency.findById(targetAgencyId);
   if (!agency) {
     return res.status(404).json({ message: "Agency not found" });
   }
 
-  agency.openaiApiKey = encrypt(apiKey.trim());
+  agency[`${provider}ApiKey`] = encrypt(apiKey.trim());
   await agency.save();
 
   return res.status(200).json({
-    message: "OpenAI API key saved. Call analysis will use it from now on.",
+    message: `${provider} API key saved. Call analysis will use it as ${provider === "groq" ? "the primary provider" : "a fallback provider"}.`,
     maskedKey: maskKey(apiKey.trim()),
   });
 });
 
-// @desc  Remove this workspace's OpenAI key (revert to env fallback, if any)
+// @desc  Remove a workspace AI key (revert to env fallback, if any)
 // @route DELETE /api/agency/ai-key
 // @access Agency owner / super admin
 const deleteAiKey = asyncHandler(async (req, res) => {
@@ -1066,10 +1052,11 @@ const deleteAiKey = asyncHandler(async (req, res) => {
     return res.status(404).json({ message: "Agency not found" });
   }
 
-  agency.openaiApiKey = undefined;
+  const provider = req.query.provider;
+  if (!["groq", "gemini"].includes(provider)) return res.status(400).json({ message: "Choose Groq or Gemini" });
+  agency[`${provider}ApiKey`] = undefined;
   await agency.save();
-
-  return res.status(200).json({ message: "OpenAI API key removed." });
+  return res.status(200).json({ message: `${provider} API key removed.` });
 });
 
 

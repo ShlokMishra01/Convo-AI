@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Allow self-hosters and restricted Windows environments to build into an
+  // isolated directory without clearing a locked or read-only .next cache.
+  distDir: process.env.NEXT_BUILD_DIR || ".next",
   images: {
     remotePatterns: [
       {
@@ -35,4 +38,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig; 
+module.exports = nextConfig;

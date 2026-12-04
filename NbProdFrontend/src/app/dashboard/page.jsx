@@ -1,13 +1,5 @@
-"use client"
-import AdvancedAnalytics from "@/components/AdvancedAnalytics"
-import OnboardingChecklist from "@/components/OnboardingChecklist"
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return (
-    <div className="p-6 max-w-7xl mx-auto">
-      {/* Renders only while a workspace still has required setup outstanding. */}
-      <OnboardingChecklist />
-      <AdvancedAnalytics />
-    </div>
-  )
+export default function DashboardHome() {
+  redirect("/dashboard/conversations");
 }

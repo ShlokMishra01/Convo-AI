@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation"
 import HomeClient from "./HomeClient"
 import { pageMeta, softwareAppSchema, faqSchema, JsonLd } from "@/lib/seo"
-import { listPlansForSeo } from "@/lib/planData"
 import { SHOW_MARKETING } from "@/lib/brand"
 
 /*
@@ -10,34 +9,34 @@ import { SHOW_MARKETING } from "@/lib/brand"
  * only be emitted from a server component, so they live here.
  */
 export const metadata = pageMeta({
-  title: "Free CRM for AI voice agents",
+  title: "Conversation-to-action agent",
   description:
-    "Bolcho CRM is a free CRM built for AI voice agents. Leads arrive from webhooks, Meta Lead Ads or HubSpot; your agents call them; outcomes, transcripts and follow-up workflows happen automatically. Bring your own calling key.",
+    "Turn authorized business conversations into contact history, evidence-backed insights, and reviewable next actions.",
   path: "/",
-  keywords: ["free voice AI CRM", "AI calling software India", "voice agent lead management"],
+  keywords: ["conversation intelligence", "meeting transcript analysis", "AI follow-up assistant"],
 })
 
 /* Answers to what people actually type into search, in Google's FAQ format. */
 const FAQS = [
   {
-    q: "Is Bolcho CRM really free?",
-    a: "Yes. The Free plan includes one voice agent, 1,000 leads, 250 analysed calls a month and every integration, with no credit card required. You bring your own calling API key, so your calling provider bills you for telephony directly.",
+    q: "What does Conversation Agent do?",
+    a: "It processes authorized transcripts and recordings, organizes the interaction under a contact, and creates reviewable internal tasks and external action proposals.",
   },
   {
-    q: "What is a voice AI CRM?",
-    a: "A voice AI CRM is a customer relationship manager built around AI agents that place and answer phone calls. Instead of a human working a list, an AI voice agent calls each lead, and the CRM records the outcome, transcript and structured data from every conversation.",
+    q: "Can I use it without connecting a meeting platform?",
+    a: "Yes. Paste a transcript or upload an authorized audio recording. Google Meet sync is optional; Zoom and provider-specific telephony adapters are not yet connected.",
   },
   {
-    q: "Do I need my own AI calling provider?",
-    a: "Yes. You build the assistant — its prompt, voice and phone number — on the Bolcho AI platform, then link it to Bolcho CRM using its Agent ID and Phone number ID. Telephony is billed by your provider, never marked up by us.",
+    q: "Does the agent send messages automatically?",
+    a: "No. It creates internal tasks and drafts. A person must approve an email or calendar proposal, then explicitly execute it.",
   },
   {
-    q: "Which lead sources can connect to Bolcho CRM?",
-    a: "Custom webhooks with optional HMAC signing, Meta (Facebook) Lead Ads, HubSpot with two-way sync, Zoho, and CSV import.",
+    q: "Where are recordings stored?",
+    a: "Uploaded audio is stored privately outside public static paths and removed according to the configured retention period.",
   },
   {
-    q: "Can it send WhatsApp or email follow-ups after a call?",
-    a: "Yes. Workflows trigger on a call outcome or stage change and can send WhatsApp via AiSensy, Gupshup, Interakt, Wati, 360dialog or Twilio; email via Mailchimp, SendGrid, Resend, Postmark, Mailgun or MailerLite; SMS via Twilio, MessageBird, Vonage or Plivo; or book a Google Calendar event.",
+    q: "Does it identify speakers?",
+    a: "It uses participant identity supplied by a connected platform. Audio transcription currently records speech timestamps; it does not invent speaker labels when diarization is unavailable.",
   },
 ]
 
@@ -47,7 +46,7 @@ export default function Page() {
 
   return (
     <>
-      <JsonLd data={softwareAppSchema(listPlansForSeo())} />
+      <JsonLd data={softwareAppSchema([])} />
       <JsonLd data={faqSchema(FAQS)} />
       <HomeClient />
     </>
