@@ -33,14 +33,19 @@ Its implementation includes lead and contact management, conversation intelligen
 
 | Component | Technology |
 |---|---|
-| Backend | Node.js 20, Express, Mongoose |
-| Database | MongoDB |
-| Frontend | Next.js 15, React 18, TypeScript and JavaScript |
-| Styling | Tailwind CSS |
+| Frontend | Next.js 15, React 18, JavaScript, Tailwind CSS |
+| Backend | Node.js, Express |
+| Database | MongoDB with Mongoose |
+| Other services | Redis/Bull for optional queues, Agenda with MongoDB by default |
 | Data and UI | TanStack React Query, Zustand, Radix UI, Recharts, FullCalendar |
 | Browser extension | Chrome Manifest V3 |
-| Background jobs | Agenda, optional Redis queue support |
 | Containers | Docker, Docker Compose |
+
+- **Frontend:** Next.js 15, React 18, JavaScript, Tailwind CSS
+- **Backend:** Node.js, Express
+- **Database:** MongoDB with Mongoose
+- **Other services:** Redis/Bull for optional queues, Agenda with MongoDB by default
+- **Languages:** JavaScript and SQL
 
 ## Architecture
 
