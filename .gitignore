@@ -20,6 +20,8 @@ node_modules/
 
 # ─── Build output ────────────────────────────────────────────────────────
 .next/
+.next-*/
+.next-run-debug/
 out/
 build/
 dist/
@@ -35,6 +37,11 @@ logs/
 pids/
 *.pid
 *.seed
+
+# Local diagnostic artifacts
+dump.rdb
+*_debug_dump.json
+temp_*_output.txt
 
 # ─── OS / editor cruft ───────────────────────────────────────────────────
 .DS_Store
