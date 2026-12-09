@@ -78,7 +78,7 @@ The browser extension sends authenticated conversation and audio requests to the
 |-- NbProdFrontend/
 |   |-- src/app/
 |   |-- src/components/
-|   |-- src/context/
+|   |-- src/contexts/
 |   |-- src/hooks/
 |   `-- public/
 |-- NbProdExtension/meet-companion/
