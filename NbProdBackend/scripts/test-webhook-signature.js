@@ -23,7 +23,7 @@ async function run() {
 
   // ── 1. Create a test webhook connection directly in DB ─────────────────────
   const webhookToken = crypto.randomBytes(32).toString('hex');
-  const webhookSecret = 'test-secret-fixed-abc123'; // predictable for testing
+  const webhookSecret = crypto.randomBytes(32).toString('hex');
 
   const secrets = {};
   secrets[webhookToken] = webhookSecret;

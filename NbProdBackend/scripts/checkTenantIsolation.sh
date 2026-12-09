@@ -17,7 +17,7 @@ check() { # name expected actual
 }
 
 login() { curl -s -X POST "$BASE/auth/login" -H 'Content-Type: application/json' \
-  -H "Origin: http://$2:3000" -d "{\"email\":\"$1\",\"password\":\"password123\"}" \
+  -H "Origin: http://$2:3000" -d "{\"email\":\"$1\",\"password\":\"$SEED_PASSWORD\"}" \
   | python3 -c 'import sys,json;print(json.load(sys.stdin).get("accessToken",""))'; }
 
 A=$(login owner1@agency1.com agency1.localhost)
@@ -54,7 +54,7 @@ if [ -n "$PT" ]; then
   fi
   # A workspace this partner does not own must be refused.
   FOREIGN=$(curl -s -X POST "$BASE/auth/login" -H 'Content-Type: application/json' \
-    -H 'Origin: http://agency1.localhost:3000' -d '{"email":"owner1@agency1.com","password":"password123"}' \
+    -H 'Origin: http://agency1.localhost:3000' -d "{\"email\":\"owner1@agency1.com\",\"password\":\"$SEED_PASSWORD\"}" \
     | python3 -c 'import sys,json;print(json.load(sys.stdin)["user"]["agencyId"])' 2>/dev/null)
   if [ -n "$FOREIGN" ]; then
     check "partner blocked from foreign workspace" "403" \

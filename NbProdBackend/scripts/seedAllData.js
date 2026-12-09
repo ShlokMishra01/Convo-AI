@@ -6,6 +6,7 @@ const Agency = require("../src/models/agencyModel.js");
 const Configuration = require("../src/models/configurationModel.js");
 
 const logoUrl = "https://skiddlyai.com/assets/skiddly.svg";
+const seedPassword = process.env.SEED_PASSWORD;
 
 const agencies = [
   {
@@ -15,12 +16,12 @@ const agencies = [
     primaryColor: "#3B82F6",
     secondaryColor: "#1E40AF",
     ownerEmail: "owner1@agency1.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "John",
     ownerLastName: "Doe",
     credits: 10000,
     costFactor: 4.0,
-    bolchoToken: "vak_test_token_agency1",
+    bolchoToken: process.env.BOLCHO_TOKEN,
   },
   {
     name: "Acme Corporation",
@@ -29,12 +30,12 @@ const agencies = [
     primaryColor: "#EF4444",
     secondaryColor: "#DC2626",
     ownerEmail: "owner@acme.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Jane",
     ownerLastName: "Smith",
     credits: 15000,
     costFactor: 4.5,
-    bolchoToken: "vak_test_token_acme",
+    bolchoToken: process.env.BOLCHO_TOKEN,
   },
   {
     name: "Agency 2",
@@ -43,12 +44,12 @@ const agencies = [
     primaryColor: "#10B981",
     secondaryColor: "#059669",
     ownerEmail: "owner2@agency2.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Bob",
     ownerLastName: "Johnson",
     credits: 8000,
     costFactor: 3.5,
-    bolchoToken: "vak_test_token_agency2",
+    bolchoToken: process.env.BOLCHO_TOKEN,
   },
   {
     name: "Agency 3",
@@ -57,12 +58,12 @@ const agencies = [
     primaryColor: "#F59E0B",
     secondaryColor: "#D97706",
     ownerEmail: "owner3@agency3.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Alice",
     ownerLastName: "Williams",
     credits: 12000,
     costFactor: 5.0,
-    bolchoToken: "vak_test_token_agency3",
+    bolchoToken: process.env.BOLCHO_TOKEN,
   },
   {
     name: "Agency 4",
@@ -71,17 +72,20 @@ const agencies = [
     primaryColor: "#8B5CF6",
     secondaryColor: "#7C3AED",
     ownerEmail: "owner4@agency4.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Charlie",
     ownerLastName: "Brown",
     credits: 20000,
     costFactor: 4.2,
-    bolchoToken: "vak_test_token_agency4",
+    bolchoToken: process.env.BOLCHO_TOKEN,
   },
 ];
 
 const seedAllData = async () => {
   try {
+    if (!seedPassword || seedPassword.length < 12) {
+      throw new Error("Set SEED_PASSWORD to a password with at least 12 characters.");
+    }
     // Connect to database
     console.log("Connecting to database...");
     await mongoose.connect(process.env.MONGODB_URI);
@@ -95,7 +99,7 @@ const seedAllData = async () => {
     console.log("=".repeat(60) + "\n");
 
     const superAdminEmail = "superadmin@test.com";
-    const superAdminPassword = "password123";
+    const superAdminPassword = seedPassword;
 
     // Check if super admin already exists
     let superAdmin = await User.findOne({ email: superAdminEmail });
@@ -183,7 +187,7 @@ const seedAllData = async () => {
           credits: agencyData.credits,
           maxUsers: 10,
           maxLeads: 1000,
-          bolchoToken: agencyData.bolchoToken || "vak_test_token_default",
+          bolchoToken: agencyData.bolchoToken,
           costFactor: agencyData.costFactor || 18.7,
           domains: [
             {

@@ -17,7 +17,11 @@ const seedData = async () => {
 
     // 1. Create Super Admin
     console.log("Creating super admin...");
-    const superAdminPassword = await bcrypt.hash("password123", 10);
+    const seedPassword = process.env.SEED_PASSWORD;
+    if (!seedPassword || seedPassword.length < 12) {
+      throw new Error("Set SEED_PASSWORD to a password with at least 12 characters.");
+    }
+    const superAdminPassword = await bcrypt.hash(seedPassword, 10);
     let superAdmin = await User.findOne({ email: "superadmin@test.com" });
     
     if (!superAdmin) {
@@ -76,7 +80,7 @@ const seedData = async () => {
 
     // 3. Create Agency Owner
     console.log("\nCreating agency owner...");
-    const ownerPassword = await bcrypt.hash("password123", 10);
+    const ownerPassword = await bcrypt.hash(seedPassword, 10);
     let agencyOwner = await User.findOne({ email: "owner@agency1.com" });
     
     if (!agencyOwner) {
@@ -98,7 +102,7 @@ const seedData = async () => {
 
     // 4. Create Agency User
     console.log("\nCreating agency user...");
-    const userPassword = await bcrypt.hash("password123", 10);
+    const userPassword = await bcrypt.hash(seedPassword, 10);
     let agencyUser = await User.findOne({ email: "user@agency1.com" });
     
     if (!agencyUser) {
@@ -149,16 +153,16 @@ const seedData = async () => {
     console.log("\n📋 Test Accounts:");
     console.log("\n1. Super Admin:");
     console.log("   Email: superadmin@test.com");
-    console.log("   Password: password123");
+    console.log("   Password: value of SEED_PASSWORD");
     console.log("   Role: super_admin");
     console.log("\n2. Agency Owner:");
     console.log("   Email: owner@agency1.com");
-    console.log("   Password: password123");
+    console.log("   Password: value of SEED_PASSWORD");
     console.log("   Role: agency_owner");
     console.log("   Agency: Test Agency");
     console.log("\n3. Agency User:");
     console.log("   Email: user@agency1.com");
-    console.log("   Password: password123");
+    console.log("   Password: value of SEED_PASSWORD");
     console.log("   Role: agency_user");
     console.log("   Agency: Test Agency");
     console.log("\n" + "=".repeat(50));

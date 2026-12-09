@@ -11,7 +11,10 @@ const createSuperAdmin = async () => {
     console.log("✅ Connected to database\n");
 
     const superAdminEmail = "bolcho@gmail.com";
-    const superAdminPassword = "Adwin@123";
+    const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+    if (!superAdminPassword || superAdminPassword.length < 12) {
+      throw new Error("Set SUPER_ADMIN_PASSWORD to a password with at least 12 characters.");
+    }
 
     // Check if super admin already exists
     let superAdmin = await User.findOne({ email: superAdminEmail });

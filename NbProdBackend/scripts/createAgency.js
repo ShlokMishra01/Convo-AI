@@ -9,6 +9,13 @@ const { invalidateAgencyDomainsCache } = require("../src/config/corsOptions.js")
 
 const createAgency = async () => {
   try {
+    if (!process.env.AGENCY_OWNER_PASSWORD || process.env.AGENCY_OWNER_PASSWORD.length < 12) {
+      throw new Error("Set AGENCY_OWNER_PASSWORD to a password with at least 12 characters.");
+    }
+    if (!process.env.BOLCHO_TOKEN) {
+      throw new Error("Set BOLCHO_TOKEN before creating an agency.");
+    }
+
     // Connect to database
     console.log("Connecting to database...");
     await mongoose.connect(process.env.MONGODB_URI);
@@ -19,14 +26,14 @@ const createAgency = async () => {
       name: "ShinExperts",
       email: "shine@gmail.com",
       domain: "shine.bolcho.ai", // Domain without https://
-      bolchoToken: process.env.BOLCHO_TOKEN || "your-bolcho-token-here", // ⚠️ UPDATE THIS: Set your Bolcho token
+      bolchoToken: process.env.BOLCHO_TOKEN,
       costFactor: 18.7, // Default cost factor
       credits: 0,
       maxUsers: 10,
       maxLeads: 1000,
       // Owner details
       ownerEmail: "shine@gmail.com",
-      ownerPassword: "Adwin@123",
+      ownerPassword: process.env.AGENCY_OWNER_PASSWORD,
       ownerFirstName: "Shine",
       ownerLastName: "Expert",
       ownerCompanyName: "ShinExperts",

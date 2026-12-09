@@ -25,9 +25,14 @@ const User = require("../src/models/userModel");
     whiteLabelEnabled: true,
   });
 
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword || seedPassword.length < 12) {
+    throw new Error("Set SEED_PASSWORD to a password with at least 12 characters.");
+  }
+
   await User.create({
     email,
-    password: await bcrypt.hash("password123", 10),
+    password: await bcrypt.hash(seedPassword, 10),
     role: "partner_owner",
     partnerId: partner._id,
     firstName: "Demo",
@@ -37,7 +42,7 @@ const User = require("../src/models/userModel");
   });
 
   console.log(`Partner: ${partner.name} (${partner._id})`);
-  console.log(`Login:   ${email} / password123`);
+  console.log(`Login:   ${email} / value of SEED_PASSWORD`);
   console.log(`Credits: ${partner.credits}  Rate floor: ${partner.costFactor}/min`);
   await mongoose.disconnect();
 })();

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">Convo AI</title>
+  <desc id="description">Talk. Understand. Act.</desc>
+  <rect width="1200" height="300" fill="#ffffff"/>
+  <rect x="1" y="1" width="1198" height="298" rx="24" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+  <circle cx="178" cy="150" r="62" fill="#f3f4f6"/>
+  <path d="M178 112c-23 0-42 17-42 38 0 13 7 25 19 32v20l21-16c1 0 2 0 3 0 23 0 42-17 42-38s-19-36-43-36z" fill="#111827"/>
+  <circle cx="158" cy="150" r="5" fill="#ffffff"/>
+  <circle cx="178" cy="150" r="5" fill="#ffffff"/>
+  <circle cx="198" cy="150" r="5" fill="#ffffff"/>
+  <text x="280" y="150" fill="#111827" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="72" font-weight="700" letter-spacing="-2">Convo AI</text>
+  <text x="284" y="205" fill="#4b5563" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" font-weight="500" letter-spacing="4">TALK. UNDERSTAND. ACT.</text>
+</svg>

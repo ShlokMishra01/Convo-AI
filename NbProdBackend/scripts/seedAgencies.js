@@ -6,6 +6,7 @@ const Agency = require("../src/models/agencyModel.js");
 const Configuration = require("../src/models/configurationModel.js");
 
 const logoUrl = "https://skiddlyai.com/assets/skiddly.svg";
+const seedPassword = process.env.SEED_PASSWORD;
 
 const agencies = [
   {
@@ -15,7 +16,7 @@ const agencies = [
     primaryColor: "#3B82F6",
     secondaryColor: "#1E40AF",
     ownerEmail: "owner1@agency1.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "John",
     ownerLastName: "Doe",
     credits: 10000,
@@ -27,7 +28,7 @@ const agencies = [
     primaryColor: "#EF4444",
     secondaryColor: "#DC2626",
     ownerEmail: "owner@acme.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Jane",
     ownerLastName: "Smith",
     credits: 15000,
@@ -39,7 +40,7 @@ const agencies = [
     primaryColor: "#10B981",
     secondaryColor: "#059669",
     ownerEmail: "owner2@agency2.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Bob",
     ownerLastName: "Johnson",
     credits: 8000,
@@ -51,7 +52,7 @@ const agencies = [
     primaryColor: "#F59E0B",
     secondaryColor: "#D97706",
     ownerEmail: "owner3@agency3.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Alice",
     ownerLastName: "Williams",
     credits: 12000,
@@ -63,7 +64,7 @@ const agencies = [
     primaryColor: "#8B5CF6",
     secondaryColor: "#7C3AED",
     ownerEmail: "owner4@agency4.com",
-    ownerPassword: "password123",
+    ownerPassword: seedPassword,
     ownerFirstName: "Charlie",
     ownerLastName: "Brown",
     credits: 20000,
@@ -72,6 +73,9 @@ const agencies = [
 
 const seedAgencies = async () => {
   try {
+    if (!seedPassword || seedPassword.length < 12) {
+      throw new Error("Set SEED_PASSWORD to a password with at least 12 characters.");
+    }
     // Connect to database
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("Connected to database");
@@ -81,7 +85,7 @@ const seedAgencies = async () => {
     
     if (!superAdmin) {
       console.log("Creating super admin first...");
-      const superAdminPassword = await bcrypt.hash("password123", 10);
+      const superAdminPassword = await bcrypt.hash(seedPassword, 10);
       superAdmin = await User.create({
         email: "superadmin@test.com",
         password: superAdminPassword,
@@ -214,7 +218,7 @@ const seedAgencies = async () => {
     agencies.forEach((agency, index) => {
       console.log(`${index + 1}. ${agency.name}:`);
       console.log(`   Domain: http://${agency.domain}:3000`);
-      console.log(`   Owner: ${agency.ownerEmail} / password123`);
+      console.log(`   Owner: ${agency.ownerEmail} / value of SEED_PASSWORD`);
       console.log(`   Credits: ${agency.credits}`);
       console.log("");
     });

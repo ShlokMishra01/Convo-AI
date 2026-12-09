@@ -17,13 +17,14 @@ R=$(curl -s -X POST $BASE/auth/register -H 'Content-Type: application/json' -d "
 ROLE=$(mongosh bolchocrm_local --quiet --eval 'const u=db.users.find({email:/^evil-/}).sort({_id:-1}).limit(1).toArray()[0]; print(u?u.role:"none")')
 t "T02 role from body ignored (no self-made super admin)" "agency_owner\|none" "$ROLE"
 
-O1=$(tok owner1@agency1.com password123)
+: "${SEED_PASSWORD:?Set SEED_PASSWORD to a strong seeded test password}"
+O1=$(tok owner1@agency1.com "$SEED_PASSWORD")
 t "T03 owner login returns token" "ey" "${O1:0:2}"
 
 echo "### plan limits"
 R=$(curl -s $BASE/api/agency/usage -H "Authorization: Bearer $O1")
 t "T04 usage reports humanAgents limit" "humanAgents" "$R"
-R=$(curl -s -X POST $BASE/api/agency/users -H "Content-Type: application/json" -H "Authorization: Bearer $O1" -d '{"email":"over-limit@agency1.com","password":"password123","firstName":"Over","lastName":"Limit","role":"agency_user","costFactor":4}')
+R=$(curl -s -X POST $BASE/api/agency/users -H "Content-Type: application/json" -H "Authorization: Bearer $O1" -d "{\"email\":\"over-limit@agency1.com\",\"password\":\"$SEED_PASSWORD\",\"firstName\":\"Over\",\"lastName\":\"Limit\",\"role\":\"agency_user\",\"costFactor\":4}")
 t "T05 free plan refuses 2nd human agent" "allows 1 human agent" "$R"
 
 echo "### leads"
@@ -36,7 +37,7 @@ R=$(mongosh bolchocrm_local --quiet --eval "print(String(db.leads.findOne({_id:O
 t "T08 assignedTo persisted" "$AGENT" "$R"
 
 echo "### assignee visibility"
-A1=$(tok agent-a@agency1.com password123)
+A1=$(tok agent-a@agency1.com "$SEED_PASSWORD")
 R=$(curl -s "$BASE/lead/get-leads?limit=50" -H "Authorization: Bearer $A1" | node -pe 'const d=JSON.parse(require("fs").readFileSync(0));(d.leads||[]).length')
 t "T09 assignee can see the lead assigned to them" "1" "$R"
 
@@ -49,7 +50,7 @@ R=$(curl -s -X POST $BASE/lead/bulk-update -H "Content-Type: application/json" -
 t "T12 unknown field rejected" "is not a field" "$R"
 
 echo "### cross-tenant"
-O2=$(tok owner2@agency2.com password123)
+O2=$(tok owner2@agency2.com "$SEED_PASSWORD")
 M2=$(mongosh bolchocrm_local --quiet --eval 'const a=db.agencies.findOne({name:"Agency 2"}); const u=db.users.findOne({agencyId:a._id}); print(u?u._id.toString():"")')
 R=$(curl -s -X POST $BASE/lead/bulk-assign -H "Content-Type: application/json" -H "Authorization: Bearer $O2" -d "{\"leadIds\":[\"$LID\"],\"assignTo\":\"$M2\"}")
 t "T13 cross-tenant assign blocked" "No leads found" "$R"
